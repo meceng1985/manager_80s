@@ -1,0 +1,3040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENSIBLE MANAGER '80 — Retro Football Management</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amiga-blue: #004499;
+    --amiga-dark: #001f4d;
+    --amiga-panel: #0b2d6b;
+    --amiga-border-light: #5c9eff;
+    --amiga-border-dark: #00112b;
+    --amiga-gold: #ffcc00;
+    --amiga-green: #22cc44;
+    --amiga-red: #ee3333;
+    --pitch-light: #2b8a3e;
+    --pitch-dark: #237032;
+  }
+
+  * {
+    box-sizing: border-box;
+    image-rendering: pixelated;
+  }
+
+  body {
+    background-color: #071329;
+    color: #ffffff;
+    font-family: 'VT323', monospace;
+    font-size: 19px;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  .pixel-font {
+    font-family: 'Press Start 2P', monospace;
+  }
+
+  /* Classic Amiga / SWOS 3D Beveled Panels */
+  .swos-panel {
+    background: linear-gradient(180deg, #0e3882 0%, #082254 100%);
+    border-top: 3px solid var(--amiga-border-light);
+    border-left: 3px solid var(--amiga-border-light);
+    border-right: 3px solid var(--amiga-border-dark);
+    border-bottom: 3px solid var(--amiga-border-dark);
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  .swos-subpanel {
+    background: #06193d;
+    border-top: 2px solid #000c24;
+    border-left: 2px solid #000c24;
+    border-right: 2px solid #3c78d8;
+    border-bottom: 2px solid #3c78d8;
+  }
+
+  .swos-btn {
+    background: linear-gradient(180deg, #1d5ec4 0%, #103b85 100%);
+    border-top: 3px solid #7ab3ff;
+    border-left: 3px solid #7ab3ff;
+    border-right: 3px solid #051638;
+    border-bottom: 3px solid #051638;
+    color: #ffffff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    padding: 9px 12px;
+    cursor: pointer;
+    transition: transform 0.05s, filter 0.1s;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .swos-btn:hover:not(:disabled) {
+    filter: brightness(1.18);
+  }
+
+  .swos-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    border-top: 3px solid #051638;
+    border-left: 3px solid #051638;
+    border-right: 3px solid #7ab3ff;
+    border-bottom: 3px solid #7ab3ff;
+  }
+
+  .swos-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .swos-btn-gold {
+    background: linear-gradient(180deg, #e6b800 0%, #b38600 100%);
+    border-top: 3px solid #fff099;
+    border-left: 3px solid #fff099;
+    border-right: 3px solid #4d3900;
+    border-bottom: 3px solid #4d3900;
+    color: #111;
+    text-shadow: none;
+  }
+
+  .swos-btn-green {
+    background: linear-gradient(180deg, #28a745 0%, #19692c 100%);
+    border-top: 3px solid #85e09b;
+    border-left: 3px solid #85e09b;
+    border-right: 3px solid #0a2911;
+    border-bottom: 3px solid #0a2911;
+  }
+
+  .swos-btn-red {
+    background: linear-gradient(180deg, #d93838 0%, #8f1d1d 100%);
+    border-top: 3px solid #ff9999;
+    border-left: 3px solid #ff9999;
+    border-right: 3px solid #3b0808;
+    border-bottom: 3px solid #3b0808;
+  }
+
+  .swos-tab-active {
+    background: linear-gradient(180deg, #ffcc00 0%, #cc9900 100%) !important;
+    color: #00112b !important;
+    text-shadow: none !important;
+    border-top: 3px solid #fff5b8 !important;
+    border-left: 3px solid #fff5b8 !important;
+  }
+
+  .swos-input, .swos-select {
+    background: #04122e;
+    border: 2px solid #4d88e5;
+    color: #fff;
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    padding: 4px 8px;
+    outline: none;
+  }
+
+  .swos-input:focus, .swos-select:focus {
+    border-color: #ffcc00;
+  }
+
+  /* Custom Retro Scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #041026;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2b65c4;
+    border: 2px solid #041026;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #ffcc00;
+  }
+
+  /* Subtle CRT scanline overlay on pitch */
+  .crt-scanlines {
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.14) 50%);
+    background-size: 100% 4px;
+    pointer-events: none;
+  }
+
+  table.swos-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  table.swos-table th {
+    background: #041330;
+    color: #ffcc00;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 8px 6px;
+    text-align: left;
+    border-bottom: 2px solid #4d88e5;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  table.swos-table td {
+    padding: 5px 6px;
+    border-bottom: 1px solid rgba(92, 158, 255, 0.2);
+  }
+  table.swos-table tr:hover td {
+    background: rgba(255, 204, 0, 0.12);
+  }
+  .row-highlight td {
+    background: rgba(255, 204, 0, 0.22) !important;
+    color: #ffee88;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== TOAST NOTIFICATION BOX (NO ALERT()) ==================== -->
+<div id="toast-container" class="fixed top-3 right-3 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+<!-- ==================== MODAL DIALOG ==================== -->
+<div id="modal-backdrop" class="fixed inset-0 bg-black/75 z-40 hidden items-center justify-center p-3">
+  <div id="modal-box" class="swos-panel w-full max-w-lg p-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b-2 border-[#5c9eff] pb-2 mb-3">
+      <h3 id="modal-title" class="pixel-font text-xs text-[#ffcc00]">MODAL TITLE</h3>
+      <button onclick="closeModal()" class="swos-btn swos-btn-red px-2 py-1 text-[9px]">X</button>
+    </div>
+    <div id="modal-body" class="text-lg"></div>
+  </div>
+</div>
+
+<!-- ==================== TITLE / CAREER SETUP SCREEN ==================== -->
+<div id="setup-screen" class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6">
+  <div class="swos-panel w-full max-w-5xl p-4 sm:p-6">
+    <!-- Retro Header Banner -->
+    <div class="text-center border-b-4 border-[#ffcc00] pb-4 mb-5">
+      <div class="inline-block bg-[#ffcc00] text-[#00112b] pixel-font text-[10px] px-3 py-1 mb-2">
+        1980-81 EDITION • 10 NATIONS • 20 DIVISIONS • EUROPEAN CUP
+      </div>
+      <h1 class="pixel-font text-xl sm:text-3xl md:text-4xl text-white tracking-wider drop-shadow-[3px_3px_0_#000]">
+        SENSIBLE <span class="text-[#ffcc00]">MANAGER</span> '80
+      </h1>
+      <p class="text-[#8ec5ff] text-xl mt-1">
+        Classic Top-Down Pitch Simulation • Legend Squads • Aging & Regens • Transfers & Economics
+      </p>
+    </div>
+
+    <!-- Load Existing Save Banner if present -->
+    <div id="save-banner" class="hidden swos-subpanel p-3 mb-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>
+        <span class="pixel-font text-[10px] text-[#22cc44]">SAVED DYNASTY FOUND:</span>
+        <span id="save-info-text" class="text-xl text-white ml-2"></span>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="loadCareerFromStorage()" class="swos-btn swos-btn-green">CONTINUE CAREER</button>
+        <button onclick="deleteSaveStorage()" class="swos-btn swos-btn-red">DELETE SAVE</button>
+      </div>
+    </div>
+
+    <!-- Setup Mode Toggle -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+      <div>
+        <label class="pixel-font text-[10px] text-[#ffcc00] block mb-1">MANAGER NAME</label>
+        <input id="mgr-name-input" type="text" value="Gaffer" maxlength="20" class="swos-input w-full">
+      </div>
+      <div class="flex items-end gap-2">
+        <button id="mode-existing-btn" onclick="setSetupMode('existing')" class="swos-btn swos-tab-active flex-1">
+          PICK EXISTING CLUB
+        </button>
+        <button id="mode-create-btn" onclick="setSetupMode('create')" class="swos-btn flex-1">
+          CREATE YOUR CLUB
+        </button>
+      </div>
+    </div>
+
+    <!-- MODE A: PICK EXISTING CLUB -->
+    <div id="setup-existing-panel">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div>
+          <label class="pixel-font text-[10px] text-[#8ec5ff] block mb-1">SELECT NATION (10 LEAGUES)</label>
+          <select id="setup-nation-select" onchange="renderSetupClubList()" class="swos-select w-full"></select>
+        </div>
+        <div>
+          <label class="pixel-font text-[10px] text-[#8ec5ff] block mb-1">SELECT DIVISION</label>
+          <select id="setup-div-select" onchange="renderSetupClubList()" class="swos-select w-full">
+            <option value="0">Top Division (1st Tier)</option>
+            <option value="1">Lower Division (2nd Tier)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="setup-clubs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 max-h-[340px] overflow-y-auto p-1 mb-4"></div>
+    </div>
+
+    <!-- MODE B: CREATE CUSTOM CLUB -->
+    <div id="setup-create-panel" class="hidden swos-subpanel p-4 mb-4">
+      <h2 class="pixel-font text-xs text-[#ffcc00] mb-3">CUSTOM CLUB DESIGNER</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <label class="pixel-font text-[9px] text-[#8ec5ff] block mb-1">CLUB NAME</label>
+          <input id="custom-club-name" type="text" value="Albion Rovers" maxlength="20" class="swos-input w-full">
+        </div>
+        <div>
+          <label class="pixel-font text-[9px] text-[#8ec5ff] block mb-1">STADIUM NAME</label>
+          <input id="custom-stadium-name" type="text" value="Victoria Park" maxlength="24" class="swos-input w-full">
+        </div>
+        <div>
+          <label class="pixel-font text-[9px] text-[#8ec5ff] block mb-1">NATION</label>
+          <select id="custom-nation-select" class="swos-select w-full"></select>
+        </div>
+        <div>
+          <label class="pixel-font text-[9px] text-[#8ec5ff] block mb-1">STARTING TIER</label>
+          <select id="custom-div-select" class="swos-select w-full">
+            <option value="1">Lower Division (Underdog Challenge)</option>
+            <option value="0">Top Division (Elite Challenge)</option>
+          </select>
+        </div>
+        <div>
+          <label class="pixel-font text-[9px] text-[#8ec5ff] block mb-1">PRIMARY & SECONDARY KIT</label>
+          <div class="flex items-center gap-3">
+            <input id="custom-color1" type="color" value="#e62222" class="h-9 w-16 bg-transparent border-2 border-white cursor-pointer">
+            <input id="custom-color2" type="color" value="#ffffff" class="h-9 w-16 bg-transparent border-2 border-white cursor-pointer">
+            <canvas id="custom-kit-preview" width="48" height="36" class="border border-[#5c9eff] bg-[#237032]"></canvas>
+          </div>
+        </div>
+        <div>
+          <label class="pixel-font text-[9px] text-[#8ec5ff] block mb-1">STARTING BUDGET</label>
+          <select id="custom-budget-select" class="swos-select w-full">
+            <option value="450000">£450,000 (Lower League)</option>
+            <option value="1200000" selected>£1,200,000 (Standard)</option>
+            <option value="3000000">£3,000,000 (Tycoon Backer)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selected Club Preview & Launch Button -->
+    <div class="swos-subpanel p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div id="selected-club-summary" class="text-xl text-[#ffcc00]">
+        Select a club above to inspect squad stars & finances.
+      </div>
+      <button onclick="startNewCareer()" class="swos-btn swos-btn-gold text-xs px-5 py-3 w-full sm:w-auto">
+        KICK OFF 1980-81 SEASON ►
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN MANAGER DASHBOARD ==================== -->
+<div id="game-screen" class="hidden min-h-screen flex flex-col max-w-[1440px] mx-auto p-2 sm:p-3 gap-2">
+
+  <!-- TOP STATUS BAR -->
+  <header class="swos-panel p-2 sm:p-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-3">
+      <div id="hdr-badge" class="w-10 h-10 border-2 border-white flex items-center justify-center font-bold text-lg shadow"></div>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="hdr-club-name" class="pixel-font text-xs sm:text-sm text-[#ffcc00]">CLUB NAME</span>
+          <span id="hdr-div-badge" class="bg-[#04122e] border border-[#5c9eff] px-2 py-0.5 text-sm text-[#8ec5ff]">DIV</span>
+        </div>
+        <div class="text-base sm:text-lg text-gray-200">
+          Mgr: <span id="hdr-mgr-name" class="text-white font-bold"></span> •
+          Season: <span id="hdr-season" class="text-[#ffcc00] font-bold">1980-81</span> •
+          Week: <span id="hdr-week" class="text-[#22cc44] font-bold">1 / 14</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+      <div class="swos-subpanel px-3 py-1 text-center">
+        <div class="pixel-font text-[8px] text-[#8ec5ff]">BANK BALANCE</div>
+        <div id="hdr-cash" class="text-xl font-bold text-[#22cc44]">£1,200,000</div>
+      </div>
+      <div class="swos-subpanel px-3 py-1 text-center">
+        <div class="pixel-font text-[8px] text-[#8ec5ff]">WAGES / WK</div>
+        <div id="hdr-wages" class="text-xl font-bold text-[#ffaa44]">£18,500</div>
+      </div>
+      <div class="swos-subpanel px-3 py-1 text-center">
+        <div class="pixel-font text-[8px] text-[#8ec5ff]">SQUAD OVR</div>
+        <div id="hdr-ovr" class="text-xl font-bold text-[#ffcc00]">78</div>
+      </div>
+    </div>
+
+    <!-- Primary Action Button (Play Next Match / End Season) -->
+    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+      <button onclick="saveCareerToStorage(true)" class="swos-btn px-3 py-2.5" title="Save Game">SAVE</button>
+      <button id="main-advance-btn" onclick="handleAdvanceAction()" class="swos-btn swos-btn-gold px-4 py-2.5 flex-1 sm:flex-initial">
+        PLAY MATCH ►
+      </button>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="flex flex-wrap gap-1.5">
+    <button onclick="switchTab('squad')" id="tab-squad" class="swos-btn swos-tab-active">SQUAD & TACTICS</button>
+    <button onclick="switchTab('match')" id="tab-match" class="swos-btn">MATCH CENTER</button>
+    <button onclick="switchTab('leagues')" id="tab-leagues" class="swos-btn">10 LEAGUES</button>
+    <button onclick="switchTab('euro')" id="tab-euro" class="swos-btn">CHAMPIONS CUP</button>
+    <button onclick="switchTab('transfers')" id="tab-transfers" class="swos-btn">TRANSFERS</button>
+    <button onclick="switchTab('finances')" id="tab-finances" class="swos-btn">ECONOMICS & STADIUM</button>
+    <button onclick="switchTab('history')" id="tab-history" class="swos-btn">ARCHIVES</button>
+  </nav>
+
+  <!-- ==================== TAB 1: SQUAD & TACTICS ==================== -->
+  <section id="view-squad" class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+    <!-- Left: Roster Table -->
+    <div class="swos-panel p-3 lg:col-span-8 flex flex-col">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+        <h2 class="pixel-font text-xs text-[#ffcc00]">FIRST TEAM & RESERVES (CLICK TWO TO SWAP)</h2>
+        <div class="text-sm text-[#8ec5ff]">
+          Selected: <span id="swap-indicator" class="text-[#ffcc00] font-bold">None</span>
+        </div>
+      </div>
+      <div class="overflow-x-auto max-h-[540px] overflow-y-auto swos-subpanel">
+        <table class="swos-table text-lg">
+          <thead>
+            <tr>
+              <th>ROLE</th>
+              <th>POS</th>
+              <th>PLAYER NAME</th>
+              <th>AGE</th>
+              <th>OVR</th>
+              <th>PAC</th>
+              <th>SHO</th>
+              <th>PAS</th>
+              <th>DEF</th>
+              <th>FIT</th>
+              <th>WAGE</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="squad-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right: Tactics & Mini Pitch Formation Board -->
+    <div class="swos-panel p-3 lg:col-span-4 flex flex-col gap-3">
+      <h2 class="pixel-font text-xs text-[#ffcc00]">MANAGER TACTICS BOARD</h2>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="pixel-font text-[8px] text-[#8ec5ff] block mb-1">FORMATION</label>
+          <select id="tactic-formation" onchange="updateTactics()" class="swos-select w-full">
+            <option value="4-4-2">4-4-2 Classic</option>
+            <option value="4-3-3">4-3-3 Total Attack</option>
+            <option value="3-5-2">3-5-2 Wingbacks</option>
+            <option value="5-3-2">5-3-2 Catenaccio</option>
+            <option value="4-2-4">4-2-4 Vintage '80</option>
+          </select>
+        </div>
+        <div>
+          <label class="pixel-font text-[8px] text-[#8ec5ff] block mb-1">MENTALITY</label>
+          <select id="tactic-mentality" onchange="updateTactics()" class="swos-select w-full">
+            <option value="defensive">Defensive (Counter)</option>
+            <option value="balanced" selected>Balanced</option>
+            <option value="attacking">All-Out Attack</option>
+          </select>
+        </div>
+        <div>
+          <label class="pixel-font text-[8px] text-[#8ec5ff] block mb-1">PASSING STYLE</label>
+          <select id="tactic-passing" onchange="updateTactics()" class="swos-select w-full">
+            <option value="short">Short Tiki-Taka</option>
+            <option value="mixed" selected>Mixed SWOS</option>
+            <option value="long">Long Ball Route 1</option>
+          </select>
+        </div>
+        <div>
+          <label class="pixel-font text-[8px] text-[#8ec5ff] block mb-1">TACKLING</label>
+          <select id="tactic-tackling" onchange="updateTactics()" class="swos-select w-full">
+            <option value="cautious">Cautious</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Hard Slide Tackles</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Mini Formation Canvas -->
+      <div class="swos-subpanel p-2 flex flex-col items-center">
+        <canvas id="formation-canvas" width="320" height="230" class="w-full max-w-[320px] rounded"></canvas>
+        <p class="text-sm text-[#8ec5ff] mt-1">Starting XI positions update dynamically on pitch</p>
+      </div>
+
+      <!-- Next Fixture Preview Card -->
+      <div id="next-fixture-card" class="swos-subpanel p-3"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: LIVE SWOS MATCH ENGINE ==================== -->
+  <section id="view-match" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3">
+    <!-- Pitch Canvas + Scoreboard -->
+    <div class="swos-panel p-3 lg:col-span-8 flex flex-col gap-2">
+      <!-- Scoreboard Header -->
+      <div class="swos-subpanel p-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="match-home-swatch" class="w-5 h-5 inline-block border border-white"></span>
+          <span id="match-home-name" class="pixel-font text-xs sm:text-sm text-white">HOME</span>
+        </div>
+        <div class="bg-black border-2 border-[#ffcc00] px-4 py-1 text-center">
+          <span id="match-score" class="pixel-font text-base sm:text-xl text-[#ffcc00]">0 - 0</span>
+          <div id="match-clock" class="text-sm text-[#22cc44] font-bold">PRE-MATCH</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="match-away-name" class="pixel-font text-xs sm:text-sm text-white">AWAY</span>
+          <span id="match-away-swatch" class="w-5 h-5 inline-block border border-white"></span>
+        </div>
+      </div>
+
+      <!-- Top-Down SWOS Pitch -->
+      <div class="relative w-full aspect-[16/10] bg-[#237032] border-4 border-white overflow-hidden">
+        <canvas id="pitch-canvas" class="w-full h-full block"></canvas>
+        <div class="crt-scanlines absolute inset-0"></div>
+        <!-- Goal / Event Overlay Banner -->
+        <div id="pitch-banner" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div id="pitch-banner-text" class="pixel-font text-xl sm:text-3xl text-[#ffcc00] bg-black/85 border-4 border-[#ffcc00] px-6 py-4 shadow-lg">
+            GOAL!
+          </div>
+        </div>
+      </div>
+
+      <!-- Manager Touchline Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button id="btn-kickoff" onclick="startLiveMatch()" class="swos-btn swos-btn-green">KICK OFF</button>
+          <button onclick="setMatchSpeed(1)" id="spd-1" class="swos-btn swos-tab-active">1X</button>
+          <button onclick="setMatchSpeed(2)" id="spd-2" class="swos-btn">2X</button>
+          <button onclick="setMatchSpeed(4)" id="spd-4" class="swos-btn">4X</button>
+          <button id="btn-instant-sim" onclick="instantSimMatch()" class="swos-btn swos-btn-gold">INSTANT RESULT</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="pixel-font text-[8px] text-[#8ec5ff]">LIVE TACTIC:</span>
+          <select id="live-mentality-select" onchange="changeLiveMentality(this.value)" class="swos-select text-base py-0.5">
+            <option value="defensive">Park Bus</option>
+            <option value="balanced" selected>Balanced</option>
+            <option value="attacking">All-Out Attack</option>
+          </select>
+          <button onclick="openLiveSubModal()" class="swos-btn px-2.5 py-1.5">SUBS (<span id="subs-left-count">3</span>)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Commentary & Match Stats -->
+    <div class="swos-panel p-3 lg:col-span-4 flex flex-col gap-3">
+      <h2 class="pixel-font text-xs text-[#ffcc00]">MATCH STATS & TELETEXT FEED</h2>
+      <div class="swos-subpanel p-2 text-lg space-y-1">
+        <div class="flex justify-between"><span id="stat-shots-h">0</span><span class="text-[#8ec5ff]">SHOTS</span><span id="stat-shots-a">0</span></div>
+        <div class="flex justify-between"><span id="stat-sot-h">0</span><span class="text-[#8ec5ff]">ON TARGET</span><span id="stat-sot-a">0</span></div>
+        <div class="flex justify-between"><span id="stat-poss-h">50%</span><span class="text-[#8ec5ff]">POSSESSION</span><span id="stat-poss-a">50%</span></div>
+        <div class="flex justify-between"><span id="stat-fouls-h">0</span><span class="text-[#8ec5ff]">FOULS</span><span id="stat-fouls-a">0</span></div>
+      </div>
+      <div id="match-commentary" class="swos-subpanel p-2 flex-1 min-h-[260px] max-h-[380px] overflow-y-auto space-y-1.5 text-lg">
+        <div class="text-[#8ec5ff]">Welcome to the stadium! Press KICK OFF to begin the match.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 10 LEAGUES & DIVISIONS ==================== -->
+  <section id="view-leagues" class="hidden swos-panel p-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="pixel-font text-[9px] text-[#ffcc00]">NATION:</label>
+        <select id="league-nation-filter" onchange="renderLeagueTable()" class="swos-select"></select>
+        <label class="pixel-font text-[9px] text-[#ffcc00] ml-2">DIVISION:</label>
+        <select id="league-div-filter" onchange="renderLeagueTable()" class="swos-select">
+          <option value="0">Top Division</option>
+          <option value="1">Lower Division</option>
+        </select>
+      </div>
+      <div class="text-sm text-[#8ec5ff]">
+        <span class="text-[#22cc44]">■</span> Top 2: Champions Cup / Promotion &nbsp;
+        <span class="text-[#ee3333]">■</span> Bottom 2: Relegation
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div class="lg:col-span-8 overflow-x-auto swos-subpanel">
+        <table class="swos-table text-lg">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>CLUB</th>
+              <th>P</th>
+              <th>W</th>
+              <th>D</th>
+              <th>L</th>
+              <th>GF</th>
+              <th>GA</th>
+              <th>GD</th>
+              <th>PTS</th>
+              <th>OVR</th>
+            </tr>
+          </thead>
+          <tbody id="league-table-body"></tbody>
+        </table>
+      </div>
+      <div class="lg:col-span-4 swos-subpanel p-3">
+        <h3 class="pixel-font text-[10px] text-[#ffcc00] mb-2">TOP SCORERS (DIVISION)</h3>
+        <div id="div-top-scorers" class="space-y-1 text-lg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: EUROPEAN CHAMPIONS CUP ==================== -->
+  <section id="view-euro" class="hidden swos-panel p-3">
+    <div class="flex flex-wrap justify-between items-center mb-3">
+      <div>
+        <h2 class="pixel-font text-xs sm:text-sm text-[#ffcc00]">EUROPEAN CHAMPIONS CUP (16 ELITE CLUBS)</h2>
+        <p class="text-lg text-[#8ec5ff]">Champions & top contenders from all 10 nations compete for continental glory!</p>
+      </div>
+      <div id="euro-stage-badge" class="bg-[#04122e] border-2 border-[#ffcc00] px-3 py-1 pixel-font text-[10px] text-[#ffcc00]">
+        ROUND OF 16
+      </div>
+    </div>
+    <div id="euro-bracket-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+  </section>
+
+  <!-- ==================== TAB 5: TRANSFER MARKET ==================== -->
+  <section id="view-transfers" class="hidden swos-panel p-3">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <h2 class="pixel-font text-xs text-[#ffcc00]">GLOBAL TRANSFER MARKET (1980s LEGENDS & PROSPECTS)</h2>
+      <div class="flex flex-wrap gap-2">
+        <input id="tx-search" oninput="renderTransferMarket()" type="text" placeholder="Search player or club..." class="swos-input text-base">
+        <select id="tx-pos-filter" onchange="renderTransferMarket()" class="swos-select text-base">
+          <option value="ALL">All Positions</option>
+          <option value="GK">GK</option>
+          <option value="DEF">DEF</option>
+          <option value="MID">MID</option>
+          <option value="FWD">FWD</option>
+        </select>
+        <select id="tx-nation-filter" onchange="renderTransferMarket()" class="swos-select text-base">
+          <option value="ALL">All 10 Nations</option>
+        </select>
+        <select id="tx-age-filter" onchange="renderTransferMarket()" class="swos-select text-base">
+          <option value="ALL">Any Age</option>
+          <option value="YOUNG">Wonderkids (≤21)</option>
+          <option value="PRIME">Prime (22-28)</option>
+          <option value="VET">Veterans (29+)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto max-h-[520px] overflow-y-auto swos-subpanel">
+      <table class="swos-table text-lg">
+        <thead>
+          <tr>
+            <th>PLAYER</th>
+            <th>AGE</th>
+            <th>POS</th>
+            <th>CLUB</th>
+            <th>NATION</th>
+            <th>OVR</th>
+            <th>PAC/SHO/PAS/DEF</th>
+            <th>EST. VALUE</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody id="transfer-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 6: ECONOMICS & STADIUM ==================== -->
+  <section id="view-finances" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div class="swos-panel p-4 flex flex-col gap-3">
+      <h2 class="pixel-font text-xs text-[#ffcc00]">CLUB FINANCES & LEDGER</h2>
+      <div id="finance-summary-box" class="swos-subpanel p-3 space-y-2 text-xl"></div>
+      <h3 class="pixel-font text-[10px] text-[#8ec5ff]">RECENT TRANSACTIONS</h3>
+      <div id="finance-log-box" class="swos-subpanel p-3 max-h-[260px] overflow-y-auto space-y-1 text-lg"></div>
+    </div>
+
+    <div class="swos-panel p-4 flex flex-col gap-3">
+      <h2 class="pixel-font text-xs text-[#ffcc00]">STADIUM & YOUTH ACADEMY</h2>
+      <div id="stadium-info-box" class="swos-subpanel p-3 space-y-3 text-xl"></div>
+      <div class="swos-subpanel p-3 space-y-2">
+        <div class="pixel-font text-[10px] text-[#22cc44]">YOUTH ACADEMY SCOUTING</div>
+        <p class="text-lg text-gray-200">Invest in local 1980s youth scouting to promote a 16-17 year old prodigy immediately into your squad.</p>
+        <button onclick="scoutYouthRegen()" class="swos-btn swos-btn-green w-full">PROMOTE YOUTH PROSPECT (£150,000)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 7: SEASON ARCHIVES & HALL OF FAME ==================== -->
+  <section id="view-history" class="hidden swos-panel p-3">
+    <h2 class="pixel-font text-xs text-[#ffcc00] mb-3">DYNASTY ARCHIVES & HONOURS BOARD</h2>
+    <div id="history-list" class="space-y-2 max-h-[520px] overflow-y-auto"></div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================================
+   1. RETRO 1980s WORLD DATABASE (10 NATIONS, 20 DIVISIONS, PARODY LEGENDS)
+   ============================================================================ */
+const NATIONS = [
+  {
+    id: 'ENG', name: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+    divs: ['First Division', 'Second Division'],
+    topClubs: [
+      { name: 'Liverfool', c1: '#d91e18', c2: '#ffffff', stad: 'Anfeld', cap: 45000, cash: 2200000, rep: 92 },
+      { name: 'Nottinghem Forest', c1: '#dd2222', c2: '#ffffff', stad: 'City Ground', cap: 32000, cash: 1600000, rep: 87 },
+      { name: 'Man Red', c1: '#da291c', c2: '#111111', stad: 'Old Traffard', cap: 52000, cash: 2400000, rep: 86 },
+      { name: 'Arse-nal', c1: '#ef0107', c2: '#ffffff', stad: 'Highbury Park', cap: 38000, cash: 1800000, rep: 84 },
+      { name: 'Astan Villa', c1: '#670e36', c2: '#95bfe5', stad: 'Villa Park', cap: 40000, cash: 1500000, rep: 85 },
+      { name: 'Tottenhem', c1: '#ffffff', c2: '#132257', stad: 'White Hart', cap: 36000, cash: 1650000, rep: 83 },
+      { name: 'Ipswich Town', c1: '#0044aa', c2: '#ffffff', stad: 'Portman Road', cap: 28000, cash: 1300000, rep: 84 },
+      { name: 'Evertan', c1: '#003399', c2: '#ffffff', stad: 'Goodisan Park', cap: 41000, cash: 1500000, rep: 82 }
+    ],
+    lowClubs: [
+      { name: 'West Ham Utd', c1: '#7a263a', c2: '#1bb1e7', stad: 'Upton Park', cap: 30000, cash: 900000, rep: 76 },
+      { name: 'Newcastel', c1: '#111111', c2: '#ffffff', stad: 'St James', cap: 37000, cash: 950000, rep: 75 },
+      { name: 'Chelsy', c1: '#034694', c2: '#ffffff', stad: 'Stamfard Bridge', cap: 34000, cash: 850000, rep: 74 },
+      { name: 'Leedz Utd', c1: '#ffffff', c2: '#ffcc00', stad: 'Elland Road', cap: 35000, cash: 800000, rep: 75 },
+      { name: 'Man Blue', c1: '#6cabdd', c2: '#ffffff', stad: 'Maine Road', cap: 38000, cash: 920000, rep: 76 },
+      { name: 'Southamptan', c1: '#d71920', c2: '#ffffff', stad: 'The Dell', cap: 22000, cash: 780000, rep: 75 },
+      { name: 'Sunderlan', c1: '#eb172b', c2: '#ffffff', stad: 'Roker Park', cap: 29000, cash: 700000, rep: 72 },
+      { name: 'Wolves', c1: '#fdb913', c2: '#111111', stad: 'Molineux', cap: 28000, cash: 720000, rep: 73 }
+    ]
+  },
+  {
+    id: 'ITA', name: 'Italy', flag: '🇮🇹',
+    divs: ['Serie A', 'Serie B'],
+    topClubs: [
+      { name: 'Juventis', c1: '#111111', c2: '#ffffff', stad: 'Comunale Torino', cap: 55000, cash: 2600000, rep: 91 },
+      { name: 'Inter Mulan', c1: '#0068a8', c2: '#111111', stad: 'San Syro', cap: 65000, cash: 2300000, rep: 88 },
+      { name: 'AS Ruma', c1: '#8e1f2f', c2: '#f0bc42', stad: 'Olimpico', cap: 60000, cash: 2000000, rep: 86 },
+      { name: 'Napuli', c1: '#12a0d7', c2: '#ffffff', stad: 'San Paolo', cap: 58000, cash: 1900000, rep: 84 },
+      { name: 'Fiorentina', c1: '#482e92', c2: '#ffffff', stad: 'Artemio Franchi', cap: 42000, cash: 1700000, rep: 83 },
+      { name: 'Torino FC', c1: '#8a1e03', c2: '#ffffff', stad: 'Filadelfia', cap: 38000, cash: 1400000, rep: 81 },
+      { name: 'Udinese', c1: '#111111', c2: '#ffffff', stad: 'Friuli', cap: 30000, cash: 1350000, rep: 80 },
+      { name: 'Bologna', c1: '#1a2f48', c2: '#a21c26', stad: 'Dall Ara', cap: 34000, cash: 1250000, rep: 79 }
+    ],
+    lowClubs: [
+      { name: 'AC Mulan', c1: '#fb090b', c2: '#111111', stad: 'San Syro', cap: 65000, cash: 1800000, rep: 81 },
+      { name: 'Lazio Ruma', c1: '#87d8f7', c2: '#ffffff', stad: 'Olimpico', cap: 55000, cash: 1100000, rep: 77 },
+      { name: 'Sampdoria', c1: '#005baa', c2: '#ffffff', stad: 'Luigi Ferraris', cap: 35000, cash: 1050000, rep: 77 },
+      { name: 'Genoa', c1: '#ad1919', c2: '#002b5c', stad: 'Marassi', cap: 35000, cash: 850000, rep: 74 },
+      { name: 'Hellas Veruna', c1: '#003399', c2: '#ffcc00', stad: 'Bentegodi', cap: 32000, cash: 900000, rep: 75 },
+      { name: 'Atalanta', c1: '#1e71b8', c2: '#111111', stad: 'Atleti Azzurri', cap: 24000, cash: 800000, rep: 73 },
+      { name: 'Palermo', c1: '#f2a2c0', c2: '#111111', stad: 'La Favorita', cap: 30000, cash: 750000, rep: 72 },
+      { name: 'Bari', c1: '#ffffff', c2: '#e30613', stad: 'Della Vittoria', cap: 28000, cash: 700000, rep: 71 }
+    ]
+  },
+  {
+    id: 'ESP', name: 'Spain', flag: '🇪🇸',
+    divs: ['La Liga', 'Segunda Division'],
+    topClubs: [
+      { name: 'Real Madred', c1: '#ffffff', c2: '#5c2d91', stad: 'Bernabeu', cap: 75000, cash: 2800000, rep: 91 },
+      { name: 'Barcalona', c1: '#a50044', c2: '#004d98', stad: 'Camp Nou', cap: 80000, cash: 2700000, rep: 90 },
+      { name: 'Athletico Madred', c1: '#cb3524', c2: '#ffffff', stad: 'Calderon', cap: 50000, cash: 1800000, rep: 84 },
+      { name: 'Real Sociedad', c1: '#0067b1', c2: '#ffffff', stad: 'Atocha', cap: 28000, cash: 1500000, rep: 85 },
+      { name: 'Athletic Bilbo', c1: '#ee2523', c2: '#ffffff', stad: 'San Mames', cap: 40000, cash: 1600000, rep: 85 },
+      { name: 'Valensia CF', c1: '#ffffff', c2: '#111111', stad: 'Mestalla', cap: 48000, cash: 1700000, rep: 84 },
+      { name: 'Real Betis', c1: '#0bb363', c2: '#ffffff', stad: 'Villamarin', cap: 42000, cash: 1300000, rep: 80 },
+      { name: 'Sevilya FC', c1: '#ffffff', c2: '#d4001a', stad: 'Pizjuan', cap: 43000, cash: 1350000, rep: 81 }
+    ],
+    lowClubs: [
+      { name: 'Real Zaragosa', c1: '#ffffff', c2: '#0055aa', stad: 'La Romareda', cap: 32000, cash: 850000, rep: 75 },
+      { name: 'Sporting Gijon', c1: '#e30613', c2: '#ffffff', stad: 'El Molinon', cap: 26000, cash: 820000, rep: 76 },
+      { name: 'Espanyol', c1: '#007fc8', c2: '#ffffff', stad: 'Sarria', cap: 34000, cash: 880000, rep: 75 },
+      { name: 'Deportivo Coruna', c1: '#003399', c2: '#ffffff', stad: 'Riazor', cap: 28000, cash: 750000, rep: 73 },
+      { name: 'Celta Vigo', c1: '#8ac3ee', c2: '#ffffff', stad: 'Balaidos', cap: 27000, cash: 720000, rep: 72 },
+      { name: 'Malaga', c1: '#0055a5', c2: '#ffffff', stad: 'La Rosaleda', cap: 25000, cash: 700000, rep: 72 },
+      { name: 'Real Valladolid', c1: '#5b2b82', c2: '#ffffff', stad: 'Zorrilla', cap: 24000, cash: 690000, rep: 71 },
+      { name: 'Osasuna', c1: '#d91a21', c2: '#0a1c3a', stad: 'El Sadar', cap: 20000, cash: 680000, rep: 72 }
+    ]
+  },
+  {
+    id: 'GER', name: 'West Germany', flag: '🇩🇪',
+    divs: ['Bundesliga', '2. Bundesliga'],
+    topClubs: [
+      { name: 'Bayern Munchen', c1: '#dc052d', c2: '#ffffff', stad: 'Olympiastadion', cap: 68000, cash: 2600000, rep: 92 },
+      { name: 'Hamburger SV', c1: '#005ca9', c2: '#ffffff', stad: 'Volkspark', cap: 54000, cash: 2200000, rep: 89 },
+      { name: 'Borussia M-Gladbach', c1: '#ffffff', c2: '#111111', stad: 'Bokelberg', cap: 35000, cash: 1800000, rep: 86 },
+      { name: 'FC Koln', c1: '#ffffff', c2: '#ed1c24', stad: 'Mungersdorf', cap: 48000, cash: 1700000, rep: 85 },
+      { name: 'VfB Stuttgart', c1: '#ffffff', c2: '#e32219', stad: 'Neckarstadion', cap: 50000, cash: 1650000, rep: 84 },
+      { name: 'Borussia Dortmand', c1: '#fde100', c2: '#111111', stad: 'Westfalen', cap: 52000, cash: 1600000, rep: 82 },
+      { name: 'Eintracht Frankfart', c1: '#e1000f', c2: '#111111', stad: 'Waldstadion', cap: 46000, cash: 1550000, rep: 83 },
+      { name: 'Werder Breman', c1: '#1d9053', c2: '#ffffff', stad: 'Weserstadion', cap: 36000, cash: 1400000, rep: 81 }
+    ],
+    lowClubs: [
+      { name: 'Schalke 04', c1: '#004d9d', c2: '#ffffff', stad: 'Parkstadion', cap: 55000, cash: 1100000, rep: 77 },
+      { name: 'Kaiserslautern', c1: '#d91a21', c2: '#ffffff', stad: 'Betzenberg', cap: 38000, cash: 950000, rep: 76 },
+      { name: 'Bayer Leverkuson', c1: '#e32221', c2: '#111111', stad: 'Ulrich-Haberland', cap: 24000, cash: 1000000, rep: 75 },
+      { name: 'Fortuna Dusseldorf', c1: '#da291c', c2: '#ffffff', stad: 'Rheinstadion', cap: 42000, cash: 850000, rep: 74 },
+      { name: 'Nurnberg', c1: '#8b0000', c2: '#ffffff', stad: 'Frankenstadion', cap: 36000, cash: 800000, rep: 73 },
+      { name: 'Bochum', c1: '#005ca9', c2: '#ffffff', stad: 'Ruhrstadion', cap: 30000, cash: 760000, rep: 73 },
+      { name: 'Hertha Berlan', c1: '#005ca9', c2: '#ffffff', stad: 'Olympia Berlan', cap: 50000, cash: 880000, rep: 74 },
+      { name: 'Hannover 96', c1: '#1e8c3a', c2: '#ffffff', stad: 'Niedersachsen', cap: 38000, cash: 740000, rep: 72 }
+    ]
+  },
+  {
+    id: 'FRA', name: 'France', flag: '🇫🇷',
+    divs: ['Division 1', 'Division 2'],
+    topClubs: [
+      { name: 'AS Saint-Etienne', c1: '#009640', c2: '#ffffff', stad: 'Geoffroy-Guichard', cap: 40000, cash: 2000000, rep: 87 },
+      { name: 'FC Nantez', c1: '#ffed00', c2: '#009640', stad: 'Marcel Saupin', cap: 30000, cash: 1800000, rep: 85 },
+      { name: 'Bordeaux', c1: '#001b48', c2: '#ffffff', stad: 'Parc Lescure', cap: 35000, cash: 1750000, rep: 84 },
+      { name: 'AS Monako', c1: '#e51b23', c2: '#ffffff', stad: 'Louis II', cap: 20000, cash: 1900000, rep: 84 },
+      { name: 'Paris SG', c1: '#004170', c2: '#da291c', stad: 'Parc des Princes', cap: 45000, cash: 1850000, rep: 82 },
+      { name: 'Olympique Lyon', c1: '#ffffff', c2: '#da291c', stad: 'Gerland', cap: 35000, cash: 1300000, rep: 79 },
+      { name: 'Sochaux', c1: '#ffcc00', c2: '#003399', stad: 'Bonal', cap: 22000, cash: 1200000, rep: 79 },
+      { name: 'Strasbourg', c1: '#0066b3', c2: '#ffffff', stad: 'La Meinau', cap: 32000, cash: 1250000, rep: 78 }
+    ],
+    lowClubs: [
+      { name: 'Olympique Marseile', c1: '#ffffff', c2: '#009fe3', stad: 'Velodrome', cap: 48000, cash: 1300000, rep: 78 },
+      { name: 'AJ Auxerre', c1: '#ffffff', c2: '#0055a5', stad: 'Abbe-Deschamps', cap: 20000, cash: 850000, rep: 75 },
+      { name: 'RC Lens', c1: '#ffcc00', c2: '#e30613', stad: 'Bollaert', cap: 36000, cash: 800000, rep: 74 },
+      { name: 'Lille OSC', c1: '#e30613', c2: '#ffffff', stad: 'Grimonprez', cap: 25000, cash: 760000, rep: 73 },
+      { name: 'Toulouse FC', c1: '#5c2d91', c2: '#ffffff', stad: 'Stadium Municipal', cap: 30000, cash: 750000, rep: 73 },
+      { name: 'FC Metz', c1: '#7a1c24', c2: '#ffffff', stad: 'Saint-Symphorien', cap: 24000, cash: 720000, rep: 72 },
+      { name: 'Stade Reims', c1: '#e30613', c2: '#ffffff', stad: 'Auguste-Delaune', cap: 21000, cash: 700000, rep: 72 },
+      { name: 'Nice', c1: '#d91a21', c2: '#111111', stad: 'Stade du Ray', cap: 20000, cash: 710000, rep: 71 }
+    ]
+  },
+  {
+    id: 'POR', name: 'Portugal', flag: '🇵🇹',
+    divs: ['Primeira Divisao', 'Segunda Divisao'],
+    topClubs: [
+      { name: 'Benfika', c1: '#e30613', c2: '#ffffff', stad: 'Estadio da Luz', cap: 65000, cash: 1900000, rep: 87 },
+      { name: 'FC Parto', c1: '#003893', c2: '#ffffff', stad: 'Das Antas', cap: 50000, cash: 1850000, rep: 86 },
+      { name: 'Sportin Lisban', c1: '#008057', c2: '#ffffff', stad: 'Alvalade', cap: 52000, cash: 1750000, rep: 85 },
+      { name: 'Boavista', c1: '#111111', c2: '#ffffff', stad: 'Do Bessa', cap: 28000, cash: 1000000, rep: 78 },
+      { name: 'Vitoria Guimaraes', c1: '#ffffff', c2: '#111111', stad: 'Afonso Henriques', cap: 26000, cash: 950000, rep: 77 },
+      { name: 'SC Braga', c1: '#e30613', c2: '#ffffff', stad: '1 de Maio', cap: 25000, cash: 920000, rep: 76 },
+      { name: 'Belenenses', c1: '#0055a5', c2: '#ffffff', stad: 'Restelo', cap: 24000, cash: 850000, rep: 75 },
+      { name: 'Vitoria Setubal', c1: '#008057', c2: '#ffffff', stad: 'Bonfim', cap: 20000, cash: 800000, rep: 74 }
+    ],
+    lowClubs: [
+      { name: 'Maritimo', c1: '#008057', c2: '#e30613', stad: 'Barreiros', cap: 16000, cash: 650000, rep: 71 },
+      { name: 'Academica', c1: '#111111', c2: '#ffffff', stad: 'Coimbra', cap: 22000, cash: 680000, rep: 71 },
+      { name: 'Portimonense', c1: '#111111', c2: '#ffffff', stad: 'Portimao', cap: 14000, cash: 600000, rep: 69 },
+      { name: 'Rio Ave', c1: '#008057', c2: '#ffffff', stad: 'Dos Arcos', cap: 13000, cash: 580000, rep: 69 },
+      { name: 'Farense', c1: '#111111', c2: '#ffffff', stad: 'Sao Luis', cap: 15000, cash: 570000, rep: 68 },
+      { name: 'Leixoes', c1: '#e30613', c2: '#ffffff', stad: 'Do Mar', cap: 15000, cash: 560000, rep: 68 },
+      { name: 'Estoril', c1: '#ffcc00', c2: '#003399', stad: 'Coimbra da Mota', cap: 12000, cash: 550000, rep: 67 },
+      { name: 'Chaves', c1: '#8b0000', c2: '#003399', stad: 'Municipal Chaves', cap: 12000, cash: 540000, rep: 67 }
+    ]
+  },
+  {
+    id: 'TUR', name: 'Turkey', flag: '🇹🇷',
+    divs: ['1. Lig', '2. Lig'],
+    topClubs: [
+      { name: 'Galatasar', c1: '#a90432', c2: '#fdb912', stad: 'Ali Sami Yen', cap: 36000, cash: 1650000, rep: 83 },
+      { name: 'Fenerbache', c1: '#002d72', c2: '#ffed00', stad: 'Sukru Saracoglu', cap: 40000, cash: 1700000, rep: 83 },
+      { name: 'Besiktas JK', c1: '#111111', c2: '#ffffff', stad: 'Inonu', cap: 34000, cash: 1600000, rep: 82 },
+      { name: 'Trabzonspor', c1: '#7a1c24', c2: '#3bb9ff', stad: 'Avni Aker', cap: 26000, cash: 1550000, rep: 84 },
+      { name: 'Bursaspor', c1: '#008c45', c2: '#ffffff', stad: 'Ataturk Bursa', cap: 24000, cash: 950000, rep: 76 },
+      { name: 'Altay Izmir', c1: '#111111', c2: '#ffffff', stad: 'Alsancak', cap: 20000, cash: 850000, rep: 75 },
+      { name: 'Adanaspor', c1: '#ff6600', c2: '#ffffff', stad: '5 Ocak', cap: 22000, cash: 820000, rep: 74 },
+      { name: 'Kocaelispor', c1: '#008040', c2: '#111111', stad: 'Ismetpasa', cap: 18000, cash: 800000, rep: 74 }
+    ],
+    lowClubs: [
+      { name: 'Ankaragucu', c1: '#003399', c2: '#ffcc00', stad: '19 Mayis', cap: 24000, cash: 780000, rep: 73 },
+      { name: 'Goztepe', c1: '#e30613', c2: '#ffcc00', stad: 'Gursel Aksel', cap: 20000, cash: 720000, rep: 72 },
+      { name: 'Samsunspor', c1: '#e30613', c2: '#ffffff', stad: '19 Mayis Samsun', cap: 19000, cash: 700000, rep: 71 },
+      { name: 'Eskisehirspor', c1: '#e30613', c2: '#111111', stad: 'Ataturk Esk', cap: 18000, cash: 690000, rep: 71 },
+      { name: 'Genclerbirligi', c1: '#e30613', c2: '#111111', stad: 'Ankara 19 Mayis', cap: 20000, cash: 660000, rep: 70 },
+      { name: 'Antalyaspor', c1: '#e30613', c2: '#ffffff', stad: 'Ataturk Ant', cap: 16000, cash: 620000, rep: 69 },
+      { name: 'Sakaryaspor', c1: '#008040', c2: '#111111', stad: 'Ataturk Sak', cap: 16000, cash: 630000, rep: 70 },
+      { name: 'Karsiyaka', c1: '#e30613', c2: '#008040', stad: 'Alsancak', cap: 18000, cash: 610000, rep: 69 }
+    ]
+  },
+  {
+    id: 'URS', name: 'Soviet Union', flag: '🚩',
+    divs: ['Vysshaya Liga', 'Pervaya Liga'],
+    topClubs: [
+      { name: 'Dynamo Kyev', c1: '#0055a5', c2: '#ffffff', stad: 'Respublikansky', cap: 70000, cash: 1850000, rep: 88 },
+      { name: 'Spartak Moskva', c1: '#e30613', c2: '#ffffff', stad: 'Luzhniki', cap: 75000, cash: 1800000, rep: 86 },
+      { name: 'Dinamo Tbilisi', c1: '#0055a5', c2: '#ffffff', stad: 'Boris Paichadze', cap: 55000, cash: 1650000, rep: 85 },
+      { name: 'CSKA Moskva', c1: '#d91a21', c2: '#003399', stad: 'Peschanaya', cap: 35000, cash: 1450000, rep: 81 },
+      { name: 'Dinamo Moskva', c1: '#0055a5', c2: '#ffffff', stad: 'Petrovsky Park', cap: 42000, cash: 1400000, rep: 81 },
+      { name: 'Ararat Yerevan', c1: '#e30613', c2: '#ffffff', stad: 'Hrazdan', cap: 50000, cash: 1150000, rep: 78 },
+      { name: 'Shakhtar Donets', c1: '#ff6600', c2: '#111111', stad: 'Shakhtar', cap: 36000, cash: 1100000, rep: 78 },
+      { name: 'Zenit Leningred', c1: '#009fe3', c2: '#ffffff', stad: 'Kirov Stadium', cap: 55000, cash: 1200000, rep: 79 }
+    ],
+    lowClubs: [
+      { name: 'Dnipro Dnipropetrovsk', c1: '#0055a5', c2: '#ffffff', stad: 'Meteor', cap: 30000, cash: 850000, rep: 75 },
+      { name: 'Dinamo Minsk', c1: '#0055a5', c2: '#ffffff', stad: 'Dinamo Minsk', cap: 34000, cash: 820000, rep: 75 },
+      { name: 'Torpedo Moskva', c1: '#111111', c2: '#ffffff', stad: 'Eduard Streltsov', cap: 22000, cash: 780000, rep: 74 },
+      { name: 'Neftchi Baku', c1: '#111111', c2: '#ffffff', stad: 'Lenin Baku', cap: 32000, cash: 720000, rep: 72 },
+      { name: 'Kairat Almaty', c1: '#ffcc00', c2: '#003399', stad: 'Central Almaty', cap: 26000, cash: 680000, rep: 71 },
+      { name: 'Zalgiris Vilnius', c1: '#008040', c2: '#ffffff', stad: 'Zalgiris', cap: 18000, cash: 650000, rep: 70 },
+      { name: 'Pakhtakor Tashkent', c1: '#0055a5', c2: '#ffcc00', stad: 'Pakhtakor', cap: 38000, cash: 670000, rep: 71 },
+      { name: 'Karpaty Lviv', c1: '#008040', c2: '#ffffff', stad: 'Druzhba', cap: 28000, cash: 640000, rep: 70 }
+    ]
+  },
+  {
+    id: 'YUG', name: 'Yugoslavia', flag: '⭐',
+    divs: ['Prva Liga', 'Druga Liga'],
+    topClubs: [
+      { name: 'Red Star Belgrad', c1: '#e30613', c2: '#ffffff', stad: 'Marakana', cap: 60000, cash: 1800000, rep: 87 },
+      { name: 'Hajduk Splot', c1: '#ffffff', c2: '#0055a5', stad: 'Poljud', cap: 42000, cash: 1650000, rep: 85 },
+      { name: 'Partizan Belgrad', c1: '#111111', c2: '#ffffff', stad: 'JNA Stadium', cap: 45000, cash: 1600000, rep: 84 },
+      { name: 'Dinamo Zagrab', c1: '#003399', c2: '#ffffff', stad: 'Maksimir', cap: 44000, cash: 1600000, rep: 84 },
+      { name: 'FK Sarajevo', c1: '#7a1c24', c2: '#ffffff', stad: 'Kosevo', cap: 36000, cash: 1100000, rep: 78 },
+      { name: 'Zeljeznicar', c1: '#0055a5', c2: '#ffffff', stad: 'Grbavica', cap: 24000, cash: 1050000, rep: 77 },
+      { name: 'Velez Mostar', c1: '#e30613', c2: '#ffffff', stad: 'Bijeli Brijeg', cap: 25000, cash: 1000000, rep: 77 },
+      { name: 'Vojvodina', c1: '#e30613', c2: '#ffffff', stad: 'Karadjordje', cap: 22000, cash: 950000, rep: 76 }
+    ],
+    lowClubs: [
+      { name: 'Radnicki Nis', c1: '#e30613', c2: '#ffffff', stad: 'Cair', cap: 20000, cash: 750000, rep: 74 },
+      { name: 'NK Rijeka', c1: '#ffffff', c2: '#009fe3', stad: 'Kantrida', cap: 18000, cash: 720000, rep: 73 },
+      { name: 'OFK Beograd', c1: '#0055a5', c2: '#ffffff', stad: 'Omladinski', cap: 19000, cash: 680000, rep: 72 },
+      { name: 'Vardar Skopje', c1: '#e30613', c2: '#111111', stad: 'Gradski Park', cap: 24000, cash: 690000, rep: 72 },
+      { name: 'Olimpija Ljubljana', c1: '#008040', c2: '#ffffff', stad: 'Bezigrad', cap: 16000, cash: 650000, rep: 71 },
+      { name: 'NK Osijek', c1: '#0055a5', c2: '#ffffff', stad: 'Gradski Vrt', cap: 18000, cash: 640000, rep: 70 },
+      { name: 'Sloboda Tuzla', c1: '#e30613', c2: '#111111', stad: 'Tusanj', cap: 15000, cash: 600000, rep: 69 },
+      { name: 'Buducnost', c1: '#0055a5', c2: '#ffffff', stad: 'Pod Goricom', cap: 15000, cash: 610000, rep: 70 }
+    ]
+  },
+  {
+    id: 'JPN', name: 'Japan', flag: '🇯🇵',
+    divs: ['JSL Division 1', 'JSL Division 2'],
+    topClubs: [
+      { name: 'Yomiuri Verdy', c1: '#008040', c2: '#ffffff', stad: 'National Tokyo', cap: 48000, cash: 1700000, rep: 81 },
+      { name: 'Nissan Motors', c1: '#003399', c2: '#e30613', stad: 'Mitsuzawa', cap: 25000, cash: 1650000, rep: 80 },
+      { name: 'Mitsubishi Heavy', c1: '#e30613', c2: '#ffffff', stad: 'Komaba', cap: 24000, cash: 1550000, rep: 79 },
+      { name: 'Furukawa Electric', c1: '#ffed00', c2: '#0055a5', stad: 'Ichihara', cap: 20000, cash: 1400000, rep: 78 },
+      { name: 'Yanmar Diesel', c1: '#e30613', c2: '#ff6699', stad: 'Nagai Osaka', cap: 32000, cash: 1450000, rep: 78 },
+      { name: 'Fujita Kogyo', c1: '#008040', c2: '#003399', stad: 'Hiratsuka', cap: 18000, cash: 1300000, rep: 77 },
+      { name: 'Hitachi FC', c1: '#ffed00', c2: '#111111', stad: 'Kashiwa', cap: 18000, cash: 1250000, rep: 76 },
+      { name: 'Toyo Kogyo', c1: '#5c2d91', c2: '#ffffff', stad: 'Hiroshima', cap: 22000, cash: 1200000, rep: 75 }
+    ],
+    lowClubs: [
+      { name: 'Yamaha Motors', c1: '#009fe3', c2: '#ffffff', stad: 'Iwata', cap: 16000, cash: 950000, rep: 73 },
+      { name: 'Honda FC', c1: '#e30613', c2: '#ffffff', stad: 'Miyakoda', cap: 14000, cash: 900000, rep: 72 },
+      { name: 'Toshiba SC', c1: '#e30613', c2: '#111111', stad: 'Todoroki', cap: 20000, cash: 850000, rep: 71 },
+      { name: 'Sumitomo Metals', c1: '#8b0000', c2: '#ffffff', stad: 'Kashima', cap: 16000, cash: 880000, rep: 71 },
+      { name: 'Nippon Kokan', c1: '#003399', c2: '#ffffff', stad: 'Kawasaki', cap: 15000, cash: 750000, rep: 69 },
+      { name: 'Matsushita Electric', c1: '#003399', c2: '#ffffff', stad: 'Expo Osaka', cap: 22000, cash: 820000, rep: 70 },
+      { name: 'Tanabe Pharma', c1: '#008040', c2: '#ffffff', stad: 'Osaka South', cap: 12000, cash: 650000, rep: 67 },
+      { name: 'Fujitsu FC', c1: '#e30613', c2: '#ffffff', stad: 'Todoroki B', cap: 14000, cash: 680000, rep: 68 }
+    ]
+  }
+];
+
+/* Parody 1980s Legends (Exact ages calibrated to 1980-81 season!) */
+const ICONIC_LEGENDS_1980 = [
+  // Argentina / South American Icons in Europe
+  { name: 'Diego Yaradona', age: 20, pos: 'MID', club: 'Barcalona', ovr: 92, pac: 93, sho: 92, pas: 95, def: 48 },
+  { name: 'Ziko', age: 27, pos: 'MID', club: 'Udinese', ovr: 91, pac: 86, sho: 92, pas: 94, def: 52 },
+  { name: 'Sokrates', age: 26, pos: 'MID', club: 'Fiorentina', ovr: 89, pac: 80, sho: 87, pas: 93, def: 58 },
+  { name: 'Mario Kempes', age: 26, pos: 'FWD', club: 'Valensia CF', ovr: 88, pac: 87, sho: 90, pas: 82, def: 44 },
+  { name: 'Daniel Pasarella', age: 27, pos: 'DEF', club: 'Fiorentina', ovr: 88, pac: 80, sho: 83, pas: 82, def: 90 },
+  { name: 'Falcao', age: 27, pos: 'MID', club: 'AS Ruma', ovr: 89, pac: 83, sho: 85, pas: 91, def: 78 },
+  { name: 'Hugo Sanches', age: 22, pos: 'FWD', club: 'Athletico Madred', ovr: 86, pac: 88, sho: 90, pas: 78, def: 38 },
+
+  // England
+  { name: 'Kenny Dalglash', age: 29, pos: 'FWD', club: 'Liverfool', ovr: 91, pac: 85, sho: 91, pas: 90, def: 48 },
+  { name: 'Kevin Keegan', age: 29, pos: 'FWD', club: 'Southamptan', ovr: 89, pac: 88, sho: 89, pas: 86, def: 45 },
+  { name: 'Bryan Robsan', age: 23, pos: 'MID', club: 'Man Red', ovr: 87, pac: 85, sho: 85, pas: 86, def: 84 },
+  { name: 'Glenn Hoddle', age: 23, pos: 'MID', club: 'Tottenhem', ovr: 86, pac: 79, sho: 85, pas: 91, def: 62 },
+  { name: 'Ian Rush', age: 19, pos: 'FWD', club: 'Liverfool', ovr: 83, pac: 89, sho: 87, pas: 75, def: 40 },
+  { name: 'Graeme Sounes', age: 27, pos: 'MID', club: 'Liverfool', ovr: 88, pac: 80, sho: 84, pas: 89, def: 86 },
+  { name: 'Peter Shiltan', age: 31, pos: 'GK', club: 'Nottinghem Forest', ovr: 89, pac: 68, sho: 40, pas: 72, def: 91 },
+  { name: 'Trevor Fransis', age: 26, pos: 'FWD', club: 'Nottinghem Forest', ovr: 85, pac: 89, sho: 86, pas: 79, def: 42 },
+  { name: 'Liam Bradi', age: 24, pos: 'MID', club: 'Juventis', ovr: 87, pac: 83, sho: 84, pas: 90, def: 64 },
+  { name: 'Gary Linekar', age: 20, pos: 'FWD', club: 'Evertan', ovr: 81, pac: 86, sho: 85, pas: 74, def: 36 },
+  { name: 'John Barnz', age: 17, pos: 'MID', club: 'Liverfool', ovr: 77, pac: 86, sho: 76, pas: 78, def: 52 },
+
+  // Italy
+  { name: 'Paolo Rosi', age: 24, pos: 'FWD', club: 'Juventis', ovr: 89, pac: 88, sho: 92, pas: 80, def: 38 },
+  { name: 'Franco Baresy', age: 20, pos: 'DEF', club: 'AC Mulan', ovr: 86, pac: 84, sho: 65, pas: 84, def: 90 },
+  { name: 'Dino Zof', age: 38, pos: 'GK', club: 'Juventis', ovr: 88, pac: 60, sho: 35, pas: 70, def: 90 },
+  { name: 'Gaetano Scirea', age: 27, pos: 'DEF', club: 'Juventis', ovr: 89, pac: 82, sho: 72, pas: 86, def: 91 },
+  { name: 'Marco Tardeli', age: 26, pos: 'MID', club: 'Juventis', ovr: 87, pac: 84, sho: 83, pas: 85, def: 85 },
+  { name: 'Bruno Konti', age: 25, pos: 'MID', club: 'AS Ruma', ovr: 86, pac: 89, sho: 82, pas: 87, def: 56 },
+  { name: 'Giuseppe Bergomi', age: 17, pos: 'DEF', club: 'Inter Mulan', ovr: 78, pac: 79, sho: 62, pas: 74, def: 82 },
+  { name: 'Roberto Manchini', age: 16, pos: 'FWD', club: 'Sampdoria', ovr: 76, pac: 81, sho: 77, pas: 79, def: 40 },
+  { name: 'Paolo Maldiny', age: 15, pos: 'DEF', club: 'AC Mulan', ovr: 75, pac: 82, sho: 60, pas: 76, def: 79 },
+
+  // Netherlands / Young Wonderkids in Europe
+  { name: 'Marco Vabasten', age: 16, pos: 'FWD', club: 'AC Mulan', ovr: 80, pac: 84, sho: 85, pas: 78, def: 42 },
+  { name: 'Ruud Gullet', age: 18, pos: 'MID', club: 'AC Mulan', ovr: 82, pac: 87, sho: 82, pas: 83, def: 76 },
+  { name: 'Frank Rijkaard', age: 18, pos: 'DEF', club: 'AC Mulan', ovr: 81, pac: 82, sho: 76, pas: 82, def: 84 },
+  { name: 'Johan Kruyff', age: 33, pos: 'FWD', club: 'Barcalona', ovr: 88, pac: 83, sho: 87, pas: 93, def: 50 },
+  { name: 'Ruud Krol', age: 31, pos: 'DEF', club: 'Napuli', ovr: 86, pac: 79, sho: 76, pas: 85, def: 88 },
+
+  // West Germany
+  { name: 'Karl-Heinz Rummenige', age: 25, pos: 'FWD', club: 'Bayern Munchen', ovr: 91, pac: 91, sho: 92, pas: 85, def: 46 },
+  { name: 'Lothar Mattaus', age: 19, pos: 'MID', club: 'Borussia M-Gladbach', ovr: 83, pac: 85, sho: 83, pas: 84, def: 81 },
+  { name: 'Paul Breitnar', age: 29, pos: 'MID', club: 'Bayern Munchen', ovr: 88, pac: 81, sho: 86, pas: 88, def: 82 },
+  { name: 'Bernd Schustar', age: 21, pos: 'MID', club: 'Barcalona', ovr: 87, pac: 84, sho: 86, pas: 91, def: 72 },
+  { name: 'Horst Hrubesch', age: 29, pos: 'FWD', club: 'Hamburger SV', ovr: 86, pac: 77, sho: 90, pas: 75, def: 44 },
+  { name: 'Felix Magath', age: 27, pos: 'MID', club: 'Hamburger SV', ovr: 85, pac: 80, sho: 83, pas: 88, def: 74 },
+  { name: 'Pierre Littbarski', age: 20, pos: 'MID', club: 'FC Koln', ovr: 84, pac: 90, sho: 82, pas: 85, def: 50 },
+  { name: 'Toni Schumachar', age: 26, pos: 'GK', club: 'FC Koln', ovr: 87, pac: 70, sho: 38, pas: 70, def: 89 },
+  { name: 'Rudi Vollar', age: 20, pos: 'FWD', club: 'Werder Breman', ovr: 82, pac: 85, sho: 85, pas: 76, def: 40 },
+
+  // Spain
+  { name: 'Juanito Gomez', age: 26, pos: 'FWD', club: 'Real Madred', ovr: 86, pac: 88, sho: 86, pas: 84, def: 45 },
+  { name: 'Carlos Santillana', age: 28, pos: 'FWD', club: 'Real Madred', ovr: 87, pac: 83, sho: 89, pas: 78, def: 44 },
+  { name: 'Jose Camacho', age: 25, pos: 'DEF', club: 'Real Madred', ovr: 85, pac: 84, sho: 68, pas: 79, def: 87 },
+  { name: 'Emilio Butragueno', age: 17, pos: 'FWD', club: 'Real Madred', ovr: 79, pac: 86, sho: 81, pas: 80, def: 38 },
+  { name: 'Luis Arconada', age: 26, pos: 'GK', club: 'Real Sociedad', ovr: 87, pac: 72, sho: 35, pas: 72, def: 89 },
+  { name: 'Andoni Zubizareta', age: 19, pos: 'GK', club: 'Athletic Bilbo', ovr: 80, pac: 68, sho: 35, pas: 70, def: 82 },
+
+  // France
+  { name: 'Michel Plateni', age: 25, pos: 'MID', club: 'AS Saint-Etienne', ovr: 92, pac: 84, sho: 93, pas: 95, def: 52 },
+  { name: 'Alain Girese', age: 28, pos: 'MID', club: 'Bordeaux', ovr: 87, pac: 86, sho: 84, pas: 90, def: 58 },
+  { name: 'Jean Tigana', age: 25, pos: 'MID', club: 'Olympique Lyon', ovr: 86, pac: 88, sho: 79, pas: 88, def: 80 },
+  { name: 'Marius Tresor', age: 30, pos: 'DEF', club: 'Bordeaux', ovr: 85, pac: 81, sho: 68, pas: 78, def: 87 },
+  { name: 'Maxime Bossis', age: 25, pos: 'DEF', club: 'FC Nantez', ovr: 85, pac: 84, sho: 70, pas: 80, def: 86 },
+  { name: 'Dominique Rocheteau', age: 25, pos: 'FWD', club: 'Paris SG', ovr: 84, pac: 89, sho: 84, pas: 80, def: 42 },
+
+  // Portugal
+  { name: 'Fernando Chalana', age: 21, pos: 'MID', club: 'Benfika', ovr: 86, pac: 90, sho: 83, pas: 88, def: 54 },
+  { name: 'Fernando Gomes', age: 24, pos: 'FWD', club: 'FC Parto', ovr: 86, pac: 84, sho: 89, pas: 78, def: 40 },
+  { name: 'Manuel Jordao', age: 28, pos: 'FWD', club: 'Sportin Lisban', ovr: 84, pac: 85, sho: 86, pas: 77, def: 40 },
+  { name: 'Paulo Futre', age: 15, pos: 'MID', club: 'Sportin Lisban', ovr: 77, pac: 88, sho: 76, pas: 78, def: 44 },
+
+  // Turkey
+  { name: 'Fatih Terym', age: 27, pos: 'DEF', club: 'Galatasar', ovr: 82, pac: 77, sho: 72, pas: 79, def: 84 },
+  { name: 'Cemil Turan', age: 33, pos: 'FWD', club: 'Fenerbache', ovr: 81, pac: 78, sho: 84, pas: 79, def: 40 },
+  { name: 'Senol Gunes', age: 28, pos: 'GK', club: 'Trabzonspor', ovr: 83, pac: 68, sho: 35, pas: 70, def: 85 },
+  { name: 'Ridvan Dilman', age: 18, pos: 'MID', club: 'Fenerbache', ovr: 78, pac: 88, sho: 77, pas: 80, def: 45 },
+  { name: 'Tanju Cholak', age: 17, pos: 'FWD', club: 'Samsunspor', ovr: 77, pac: 82, sho: 83, pas: 72, def: 35 },
+  { name: 'Metin Tekin', age: 16, pos: 'FWD', club: 'Besiktas JK', ovr: 76, pac: 87, sho: 77, pas: 75, def: 40 },
+
+  // Soviet Union
+  { name: 'Oleg Blokin', age: 28, pos: 'FWD', club: 'Dynamo Kyev', ovr: 89, pac: 93, sho: 89, pas: 83, def: 44 },
+  { name: 'Rinat Dasaev', age: 23, pos: 'GK', club: 'Spartak Moskva', ovr: 88, pac: 72, sho: 36, pas: 74, def: 90 },
+  { name: 'Leonid Buryak', age: 27, pos: 'MID', club: 'Dynamo Kyev', ovr: 84, pac: 81, sho: 82, pas: 87, def: 68 },
+  { name: 'David Kipiani', age: 29, pos: 'MID', club: 'Dinamo Tbilisi', ovr: 86, pac: 82, sho: 84, pas: 90, def: 58 },
+  { name: 'Fyodor Cherenkov', age: 21, pos: 'MID', club: 'Spartak Moskva', ovr: 83, pac: 84, sho: 81, pas: 86, def: 55 },
+  { name: 'Igor Belanov', age: 20, pos: 'FWD', club: 'Dynamo Kyev', ovr: 80, pac: 92, sho: 81, pas: 74, def: 40 },
+
+  // Yugoslavia
+  { name: 'Safet Susich', age: 25, pos: 'MID', club: 'FK Sarajevo', ovr: 87, pac: 86, sho: 85, pas: 90, def: 54 },
+  { name: 'Vladimir Petrovic', age: 25, pos: 'MID', club: 'Red Star Belgrad', ovr: 85, pac: 83, sho: 83, pas: 88, def: 60 },
+  { name: 'Zlatko Vujovic', age: 22, pos: 'FWD', club: 'Hajduk Splot', ovr: 83, pac: 89, sho: 84, pas: 76, def: 42 },
+  { name: 'Velimir Zajec', age: 24, pos: 'DEF', club: 'Dinamo Zagrab', ovr: 83, pac: 80, sho: 74, pas: 83, def: 85 },
+  { name: 'Dragan Stojkovich', age: 15, pos: 'MID', club: 'Radnicki Nis', ovr: 76, pac: 82, sho: 77, pas: 81, def: 50 },
+  { name: 'Dejan Savicevich', age: 15, pos: 'MID', club: 'Buducnost', ovr: 75, pac: 84, sho: 76, pas: 79, def: 44 },
+
+  // Japan
+  { name: 'Yasuhiko Okudera', age: 28, pos: 'MID', club: 'Furukawa Electric', ovr: 82, pac: 84, sho: 80, pas: 83, def: 74 },
+  { name: 'Kunishige Kamamoto', age: 36, pos: 'FWD', club: 'Yanmar Diesel', ovr: 81, pac: 74, sho: 87, pas: 78, def: 38 },
+  { name: 'Ruy Ramos', age: 23, pos: 'MID', club: 'Yomiuri Verdy', ovr: 80, pac: 82, sho: 79, pas: 84, def: 64 },
+  { name: 'Kazushi Kimura', age: 22, pos: 'MID', club: 'Nissan Motors', ovr: 79, pac: 81, sho: 81, pas: 82, def: 56 },
+  { name: 'Hiromi Hara', age: 22, pos: 'FWD', club: 'Mitsubishi Heavy', ovr: 78, pac: 83, sho: 80, pas: 74, def: 40 },
+  { name: 'Kazu Myura', age: 15, pos: 'FWD', club: 'Yomiuri Verdy', ovr: 73, pac: 84, sho: 75, pas: 73, def: 36 }
+];
+
+/* Regional Name Pools for Procedural Squad Fillers & Future Regens */
+const NAME_POOLS = {
+  ENG: { first: ['Gary', 'Trevor', 'Terry', 'Steve', 'Paul', 'Ray', 'Alan', 'Tony', 'Mark', 'Kenny', 'Phil', 'Colin', 'Mick', 'Dave', 'Bob'], last: ['Wilkins', 'Butcher', 'Sansom', 'Waddle', 'Steven', 'Hodge', 'Reid', 'Fenwick', 'Beardsley', 'Cottee', 'Mabbutt', 'Dixon', 'Adams', 'Clemence', 'Woodcock'] },
+  ITA: { first: ['Gianni', 'Carlo', 'Luigi', 'Paolo', 'Marco', 'Franco', 'Claudio', 'Antonio', 'Pietro', 'Fulvio', 'Gabriele', 'Aldo', 'Sandro', 'Enzo', 'Giorgio'], last: ['Gentile', 'Cabrini', 'Collovati', 'Oriali', 'Altobelli', 'Graziani', 'Causio', 'Antognoni', 'Bettega', 'Marini', 'Vierchowod', 'Bordon', 'Dossena', 'Selvaggi', 'Bagni'] },
+  ESP: { first: ['Jose', 'Carlos', 'Miguel', 'Rafael', 'Enrique', 'Javier', 'Manuel', 'Antonio', 'Francisco', 'Jesus', 'Angel', 'Pedro', 'Ramon', 'Vicente', 'alberto'], last: ['Gordillo', 'Maceda', 'Tendillo', 'Alonso', 'Quini', 'Satrustegui', 'Zamora', 'Urruti', 'Gallego', 'Victor', 'Carrasco', 'Alexanko', 'Marcos', 'Salva', 'Senor'] },
+  GER: { first: ['Hans', 'Klaus', 'Uli', 'Manfred', 'Bernd', 'Dieter', 'Jurgen', 'Thomas', 'Wolfgang', 'Stefan', 'Ralf', 'Gunter', 'Holger', 'Norbert', 'Harald'], last: ['Kaltz', 'Forster', 'Briegel', 'Stielike', 'Allofs', 'Fischer', 'Dremmler', 'Bonhof', 'Cullmann', 'Muller', 'Nachtweih', 'Rolff', 'Mill', 'Reinders', 'Jakobs'] },
+  FRA: { first: ['Jean', 'Michel', 'Alain', 'Patrick', 'Dominique', 'Bruno', 'Bernard', 'Didier', 'Laurent', 'Thierry', 'Pascal', 'Gilles', 'Yannick', 'Manuel', 'Christian'], last: ['Battiston', 'Amoros', 'Janvion', 'Six', 'Lacombe', 'Genghini', 'Bellone', 'Fernandez', 'Ferreri', 'Tusseau', 'Stopyra', 'Bats', 'Bergeroo', 'Touré', 'Xuereb'] },
+  POR: { first: ['Carlos', 'Antonio', 'Manuel', 'Jose', 'Joao', 'Rui', 'Luis', 'Fernando', 'Vitor', 'Jaime', 'Nene', 'Diamantino', 'Eurico', 'Humberto', 'Bento'], last: ['Coelho', 'Inacio', 'Pacheco', 'Sousa', 'Veloso', 'Oliveira', 'Bastos', 'Alves', 'Frasco', 'Magalhaes', 'Lima', 'Santos', 'Costa', 'Ribeiro', 'Pereira'] },
+  TUR: { first: ['Metin', 'Ali', 'Feyyaz', 'Oguz', 'Aykut', 'Riza', 'Hakan', 'Erdal', 'Turgay', 'Mustafa', 'Yusuf', 'Selcuk', 'Sedat', 'Rasit', 'Ilyas'], last: ['Calimbay', 'Kocaman', 'Cetin', 'Cetiner', 'Denizli', 'Keser', 'Tufekci', 'Verel', 'Altintas', 'Ucar', 'Gultekin', 'Yula', 'Simsek', 'Yilmaz', 'Kaya'] },
+  URS: { first: ['Sergei', 'Anatoli', 'Vladimir', 'Aleksandr', 'Viktor', 'Yuri', 'Andrei', 'Gennadi', 'Mikhail', 'Vagiz', 'Tengiz', 'Ramaz', 'Khoren', 'Valeri', 'Nikolai'], last: ['Baltacha', 'Demyanenko', 'Bessonov', 'Sulakvelidze', 'Chivadze', 'Shengelia', 'Gavrilov', 'Khidiyatullin', 'Oganesyan', 'Rodionov', 'Andreev', 'Chanov', 'Lozinsky', 'Bal', 'Susloparov'] },
+  YUG: { first: ['Zoran', 'Milos', 'Dragan', 'Ivica', 'Branko', 'Srecko', 'Faruk', 'Mehmed', 'Predrag', 'Darko', 'Davor', 'Robert', 'Sinisa', 'Mladen', 'Boro'], last: ['Vujovic', 'Surjak', 'Gudelj', 'Sliskovic', 'Katanec', 'Hadzibegic', 'Bazdarevic', 'Pancev', 'Prosinecki', 'Boban', 'Suker', 'Jarni', 'Mijatovic', 'Simovic', 'Kranjcar'] },
+  JPN: { first: ['Takeshi', 'Masami', 'Akira', 'Hisashi', 'Hiroshi', 'Tetsuo', 'Kazuo', 'Nobutoshi', 'Satoshi', 'Shinji', 'Koichi', 'Toshio', 'Makoto', 'Kenji', 'Yutaka'], last: ['Kato', 'Ihara', 'Hashiratani', 'Okada', 'Mizunuma', 'Matsuki', 'Tetsuji', 'Koshida', 'Kaneda', 'Ozaki', 'Taguchi', 'Matsuura', 'Oenoki', 'Horiike', 'Kitazawa'] }
+};
+
+/* ============================================================================
+   2. GLOBAL GAME STATE
+   ============================================================================ */
+let G = {
+  managerName: 'Gaffer',
+  userClubId: null,
+  seasonYear: 1980,
+  week: 1,
+  totalWeeks: 14, // Double round-robin for 8 clubs = 14 matchweeks
+  phase: 'SEASON', // 'SEASON' or 'OFFSEASON'
+  clubs: [],       // All 160 clubs (+ optional custom club)
+  players: [],     // All players globally
+  fixtures: {},    // Keyed by `${nationId}_${divIdx}` -> array of 14 rounds
+  euroCup: {
+    stage: 'Round of 16',
+    ties: [],
+    champion: null
+  },
+  tactics: {
+    formation: '4-4-2',
+    mentality: 'balanced',
+    passing: 'mixed',
+    tackling: 'normal'
+  },
+  financeLog: [],
+  history: [],
+  nextPlayerId: 1
+};
+
+let setupMode = 'existing';
+let selectedSetupClubName = 'Liverfool';
+let selectedSwapPlayerId = null;
+
+/* ============================================================================
+   3. UTILITY HELPERS & NOTIFICATIONS
+   ============================================================================ */
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  const borderCol = type === 'success' ? '#22cc44' : type === 'error' ? '#ee3333' : '#ffcc00';
+  el.className = 'swos-panel p-2.5 text-lg shadow-lg pointer-events-auto transition-opacity duration-300';
+  el.style.borderColor = borderCol;
+  el.innerHTML = `<span class="pixel-font text-[9px]" style="color:${borderCol}">[${type.toUpperCase()}]</span> ${msg}`;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 300);
+  }, 3400);
+}
+
+function openModal(title, htmlContent) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = htmlContent;
+  const bd = document.getElementById('modal-backdrop');
+  bd.classList.remove('hidden');
+  bd.classList.add('flex');
+}
+
+function closeModal() {
+  const bd = document.getElementById('modal-backdrop');
+  bd.classList.add('hidden');
+  bd.classList.remove('flex');
+}
+
+function fmtMoney(n) {
+  const sign = n < 0 ? '-' : '';
+  return sign + '£' + Math.abs(Math.round(n)).toLocaleString('en-US');
+}
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function getClub(id) {
+  return G.clubs.find(c => c.id === id);
+}
+
+function getUserClub() {
+  return getClub(G.userClubId);
+}
+
+function getClubPlayers(clubId) {
+  return G.players.filter(p => p.clubId === clubId);
+}
+
+function getStartingXI(clubId) {
+  const roster = getClubPlayers(clubId);
+  const starters = roster.filter(p => p.lineupSlot >= 0 && p.lineupSlot < 11).sort((a, b) => a.lineupSlot - b.lineupSlot);
+  if (starters.length === 11) return starters;
+  // Auto-repair lineup if transfers/retirements left a gap
+  const sorted = [...roster].sort((a, b) => b.ovr - a.ovr);
+  sorted.forEach((p, i) => p.lineupSlot = i < 11 ? i : -1);
+  return sorted.slice(0, 11);
+}
+
+function calcClubOvr(clubId) {
+  const xi = getStartingXI(clubId);
+  if (!xi.length) return 65;
+  const sum = xi.reduce((acc, p) => acc + p.ovr, 0);
+  return Math.round(sum / xi.length);
+}
+
+function calcPlayerValue(p) {
+  const ageFactor = p.age <= 21 ? 1.35 : p.age <= 26 ? 1.15 : p.age <= 30 ? 0.9 : 0.45;
+  const base = Math.pow(Math.max(50, p.ovr - 45), 2.35) * 420;
+  return Math.round((base * ageFactor) / 5000) * 5000;
+}
+
+function calcPlayerWage(ovr) {
+  return Math.round((Math.pow(Math.max(50, ovr - 45), 1.85) * 9) / 100) * 100;
+}
+
+function generateProceduralPlayer(nationId, clubId, pos, targetOvr, forceAge = null) {
+  const pool = NAME_POOLS[nationId] || NAME_POOLS.ENG;
+  const first = pool.first[randInt(0, pool.first.length - 1)];
+  const last = pool.last[randInt(0, pool.last.length - 1)];
+  const age = forceAge !== null ? forceAge : randInt(17, 32);
+  const ovr = clamp(targetOvr + randInt(-4, 4), 56, 91);
+
+  let pac = ovr + randInt(-5, 5);
+  let sho = ovr + randInt(-6, 6);
+  let pas = ovr + randInt(-5, 5);
+  let def = ovr + randInt(-5, 5);
+
+  if (pos === 'GK') { sho = randInt(30, 45); pac = randInt(55, 72); def = ovr + 2; }
+  else if (pos === 'DEF') { sho = randInt(48, 70); def = ovr + 3; }
+  else if (pos === 'MID') { pas = ovr + 3; }
+  else if (pos === 'FWD') { sho = ovr + 3; def = randInt(35, 55); }
+
+  return {
+    id: G.nextPlayerId++,
+    name: `${first} ${last}`,
+    age,
+    pos,
+    clubId,
+    nationId,
+    ovr,
+    pac: clamp(pac, 35, 96),
+    sho: clamp(sho, 30, 96),
+    pas: clamp(pas, 45, 96),
+    def: clamp(def, 35, 96),
+    fitness: 100,
+    goals: 0,
+    assists: 0,
+    lineupSlot: -1,
+    listed: Math.random() < 0.22
+  };
+}
+
+/* ============================================================================
+   4. WORLD INITIALIZATION & FIXTURE SCHEDULER
+   ============================================================================ */
+function buildNewWorld(customClubConfig = null) {
+  G.clubs = [];
+  G.players = [];
+  G.fixtures = {};
+  G.financeLog = [];
+  G.history = [];
+  G.nextPlayerId = 1;
+  G.seasonYear = 1980;
+  G.week = 1;
+  G.phase = 'SEASON';
+
+  let clubSeq = 1;
+
+  NATIONS.forEach(nat => {
+    [nat.topClubs, nat.lowClubs].forEach((clubArr, divIdx) => {
+      clubArr.forEach(c => {
+        G.clubs.push({
+          id: `C${clubSeq++}`,
+          name: c.name,
+          nationId: nat.id,
+          divIdx,
+          c1: c.c1,
+          c2: c.c2,
+          stadium: c.stad,
+          capacity: c.cap,
+          cash: c.cash,
+          rep: c.rep,
+          stats: { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }
+        });
+      });
+    });
+  });
+
+  // If user created a custom club, replace the weakest club in that nation/division so division stays 8 teams
+  if (customClubConfig) {
+    const divClubs = G.clubs.filter(c => c.nationId === customClubConfig.nationId && c.divIdx === customClubConfig.divIdx);
+    divClubs.sort((a, b) => a.rep - b.rep);
+    const replaced = divClubs[0];
+    replaced.name = customClubConfig.name;
+    replaced.stadium = customClubConfig.stadium;
+    replaced.c1 = customClubConfig.c1;
+    replaced.c2 = customClubConfig.c2;
+    replaced.cash = customClubConfig.budget;
+    replaced.capacity = customClubConfig.divIdx === 0 ? 32000 : 18000;
+    replaced.rep = customClubConfig.divIdx === 0 ? 80 : 72;
+    G.userClubId = replaced.id;
+  }
+
+  // Place iconic 1980s legends into their historic clubs
+  ICONIC_LEGENDS_1980.forEach(leg => {
+    const club = G.clubs.find(c => c.name === leg.club);
+    if (club) {
+      G.players.push({
+        id: G.nextPlayerId++,
+        name: leg.name,
+        age: leg.age,
+        pos: leg.pos,
+        clubId: club.id,
+        nationId: club.nationId,
+        ovr: leg.ovr,
+        pac: leg.pac,
+        sho: leg.sho,
+        pas: leg.pas,
+        def: leg.def,
+        fitness: 100,
+        goals: 0,
+        assists: 0,
+        lineupSlot: -1,
+        listed: false,
+        isLegend: true
+      });
+    }
+  });
+
+  // Fill every club up to a 16-man squad (2 GK, 5 DEF, 5 MID, 4 FWD)
+  const templatePositions = ['GK', 'DEF', 'DEF', 'DEF', 'DEF', 'MID', 'MID', 'MID', 'MID', 'FWD', 'FWD', 'GK', 'DEF', 'MID', 'FWD', 'MID'];
+
+  G.clubs.forEach(club => {
+    const existing = getClubPlayers(club.id);
+    const needed = [...templatePositions];
+    existing.forEach(p => {
+      const idx = needed.indexOf(p.pos);
+      if (idx !== -1) needed.splice(idx, 1);
+      else needed.pop();
+    });
+
+    needed.forEach(pos => {
+      G.players.push(generateProceduralPlayer(club.nationId, club.id, pos, club.rep - 3));
+    });
+
+    // Assign Best Starting XI (1 GK, 4 DEF, 4 MID, 2 FWD)
+    const roster = getClubPlayers(club.id);
+    const pickBest = (pos, count) => {
+      const candidates = roster.filter(p => p.pos === pos && p.lineupSlot === -1).sort((a, b) => b.ovr - a.ovr);
+      return candidates.slice(0, count);
+    };
+    const xi = [
+      ...pickBest('GK', 1),
+      ...pickBest('DEF', 4),
+      ...pickBest('MID', 4),
+      ...pickBest('FWD', 2)
+    ];
+    xi.forEach((p, idx) => p.lineupSlot = idx);
+  });
+
+  generateSeasonFixtures();
+  initChampionsCup();
+}
+
+function generateSeasonFixtures() {
+  G.fixtures = {};
+  NATIONS.forEach(nat => {
+    [0, 1].forEach(divIdx => {
+      const divClubs = G.clubs.filter(c => c.nationId === nat.id && c.divIdx === divIdx);
+      const ids = divClubs.map(c => c.id);
+      // Circle method for 8 teams -> 7 rounds first half + 7 rounds reverse
+      const n = ids.length;
+      const rounds = [];
+      const arr = [...ids];
+
+      for (let r = 0; r < n - 1; r++) {
+        const matches = [];
+        for (let i = 0; i < n / 2; i++) {
+          const home = r % 2 === 0 ? arr[i] : arr[n - 1 - i];
+          const away = r % 2 === 0 ? arr[n - 1 - i] : arr[i];
+          matches.push({ homeId: home, awayId: away, played: false, hg: 0, ag: 0 });
+        }
+        rounds.push(matches);
+        // Rotate all except index 0
+        arr.splice(1, 0, arr.pop());
+      }
+
+      // Second half of season (reverse home/away)
+      const secondHalf = rounds.map(rnd => rnd.map(m => ({
+        homeId: m.awayId,
+        awayId: m.homeId,
+        played: false,
+        hg: 0,
+        ag: 0
+      })));
+
+      G.fixtures[`${nat.id}_${divIdx}`] = [...rounds, ...secondHalf];
+    });
+  });
+}
+
+function initChampionsCup() {
+  // Pick top 16 clubs across all 10 nations (Top Division leaders/highest rep)
+  const contenders = [];
+  NATIONS.forEach(nat => {
+    const topDiv = G.clubs.filter(c => c.nationId === nat.id && c.divIdx === 0)
+      .sort((a, b) => (b.stats.pts - a.stats.pts) || (b.rep - a.rep));
+    contenders.push(topDiv[0]);
+    if (['ENG', 'ITA', 'ESP', 'GER', 'FRA', 'URS'].includes(nat.id)) {
+      contenders.push(topDiv[1]);
+    }
+  });
+
+  const qualified = contenders.slice(0, 16);
+  // Shuffle pairings
+  qualified.sort(() => Math.random() - 0.5);
+  const ties = [];
+  for (let i = 0; i < qualified.length; i += 2) {
+    ties.push({
+      homeId: qualified[i].id,
+      awayId: qualified[i + 1].id,
+      played: false,
+      hg: 0,
+      ag: 0,
+      winnerId: null
+    });
+  }
+  G.euroCup = {
+    stage: 'Round of 16',
+    ties,
+    champion: null
+  };
+}
+
+/* ============================================================================
+   5. SETUP SCREEN UI LOGIC
+   ============================================================================ */
+function initSetupScreen() {
+  const natSelect = document.getElementById('setup-nation-select');
+  const custNatSelect = document.getElementById('custom-nation-select');
+  NATIONS.forEach(n => {
+    const opt1 = new Option(`${n.flag} ${n.name}`, n.id);
+    const opt2 = new Option(`${n.flag} ${n.name}`, n.id);
+    natSelect.add(opt1);
+    custNatSelect.add(opt2);
+  });
+
+  // Check localStorage save
+  const saved = localStorage.getItem('swos_mgr_80_save');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      const uClub = parsed.clubs.find(c => c.id === parsed.userClubId);
+      document.getElementById('save-banner').classList.remove('hidden');
+      document.getElementById('save-info-text').textContent =
+        `${uClub ? uClub.name : 'Club'} • ${parsed.seasonYear}-${String(parsed.seasonYear + 1).slice(-2)} (Week ${parsed.week})`;
+    } catch (e) {}
+  }
+
+  // Kit preview listeners
+  ['custom-color1', 'custom-color2'].forEach(id => {
+    document.getElementById(id).addEventListener('input', drawCustomKitPreview);
+  });
+  drawCustomKitPreview();
+  renderSetupClubList();
+}
+
+function drawCustomKitPreview() {
+  const c1 = document.getElementById('custom-color1').value;
+  const c2 = document.getElementById('custom-color2').value;
+  const canvas = document.getElementById('custom-kit-preview');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 48, 36);
+  // Pixelated SWOS shirt sprite
+  ctx.fillStyle = c1;
+  ctx.fillRect(14, 6, 20, 22);
+  ctx.fillRect(8, 8, 6, 10);
+  ctx.fillRect(34, 8, 6, 10);
+  ctx.fillStyle = c2;
+  ctx.fillRect(21, 6, 6, 22);
+  ctx.fillStyle = '#f5cba7';
+  ctx.fillRect(20, 2, 8, 5);
+}
+
+function setSetupMode(mode) {
+  setupMode = mode;
+  document.getElementById('mode-existing-btn').classList.toggle('swos-tab-active', mode === 'existing');
+  document.getElementById('mode-create-btn').classList.toggle('swos-tab-active', mode === 'create');
+  document.getElementById('setup-existing-panel').classList.toggle('hidden', mode !== 'existing');
+  document.getElementById('setup-create-panel').classList.toggle('hidden', mode !== 'create');
+  updateSetupSummary();
+}
+
+function renderSetupClubList() {
+  const natId = document.getElementById('setup-nation-select').value;
+  const divIdx = parseInt(document.getElementById('setup-div-select').value, 10);
+  const nat = NATIONS.find(n => n.id === natId);
+  const list = divIdx === 0 ? nat.topClubs : nat.lowClubs;
+
+  const grid = document.getElementById('setup-clubs-grid');
+  grid.innerHTML = '';
+
+  if (!list.some(c => c.name === selectedSetupClubName)) {
+    selectedSetupClubName = list[0].name;
+  }
+
+  list.forEach(c => {
+    const isSel = c.name === selectedSetupClubName;
+    const stars = ICONIC_LEGENDS_1980.filter(l => l.club === c.name).map(l => l.name).slice(0, 2).join(', ');
+    const card = document.createElement('div');
+    card.className = `swos-subpanel p-3 cursor-pointer transition ${isSel ? 'border-2 !border-[#ffcc00] bg-[#103880]' : 'hover:border-[#ffcc00]'}`;
+    card.onclick = () => {
+      selectedSetupClubName = c.name;
+      renderSetupClubList();
+    };
+    card.innerHTML = `
+      <div class="flex items-center gap-2 mb-1">
+        <span class="w-4 h-4 inline-block border border-white" style="background:linear-gradient(90deg, ${c.c1} 50%, ${c.c2} 50%)"></span>
+        <span class="pixel-font text-[10px] text-white truncate">${c.name}</span>
+      </div>
+      <div class="text-base text-[#8ec5ff]">OVR ~${c.rep} • ${fmtMoney(c.cash)}</div>
+      <div class="text-sm text-[#ffcc00] truncate">${stars || 'Balanced Squad'}</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  updateSetupSummary();
+}
+
+function updateSetupSummary() {
+  const el = document.getElementById('selected-club-summary');
+  if (setupMode === 'create') {
+    const cname = document.getElementById('custom-club-name').value || 'Custom FC';
+    const natId = document.getElementById('custom-nation-select').value;
+    const nat = NATIONS.find(n => n.id === natId);
+    el.innerHTML = `Custom Club: <strong class="text-white">${cname}</strong> (${nat.flag} ${nat.name})`;
+    return;
+  }
+
+  let found = null;
+  let foundNat = null;
+  NATIONS.forEach(n => {
+    [...n.topClubs, ...n.lowClubs].forEach(c => {
+      if (c.name === selectedSetupClubName) { found = c; foundNat = n; }
+    });
+  });
+
+  if (found) {
+    const stars = ICONIC_LEGENDS_1980.filter(l => l.club === found.name).map(l => `${l.name} (${l.age})`).join(', ');
+    el.innerHTML = `${foundNat.flag} <strong class="text-white">${found.name}</strong> • Stadium: ${found.stad} (${found.cap.toLocaleString()}) • Budget: <span class="text-[#22cc44]">${fmtMoney(found.cash)}</span>` +
+      (stars ? `<div class="text-base text-[#8ec5ff]">1980 Stars: ${stars}</div>` : '');
+  }
+}
+
+function startNewCareer() {
+  G.managerName = document.getElementById('mgr-name-input').value.trim() || 'Gaffer';
+
+  if (setupMode === 'create') {
+    const cfg = {
+      name: document.getElementById('custom-club-name').value.trim() || 'Albion Rovers',
+      stadium: document.getElementById('custom-stadium-name').value.trim() || 'Victoria Park',
+      nationId: document.getElementById('custom-nation-select').value,
+      divIdx: parseInt(document.getElementById('custom-div-select').value, 10),
+      c1: document.getElementById('custom-color1').value,
+      c2: document.getElementById('custom-color2').value,
+      budget: parseInt(document.getElementById('custom-budget-select').value, 10)
+    };
+    buildNewWorld(cfg);
+  } else {
+    buildNewWorld(null);
+    const chosen = G.clubs.find(c => c.name === selectedSetupClubName) || G.clubs[0];
+    G.userClubId = chosen.id;
+  }
+
+  logFinance(`Board appointed ${G.managerName} as Manager for 1980-81.`, 0);
+  saveCareerToStorage(false);
+  launchDashboard();
+}
+
+function saveCareerToStorage(notify = true) {
+  try {
+    localStorage.setItem('swos_mgr_80_save', JSON.stringify(G));
+    if (notify) showToast('Career dynasty saved!', 'success');
+  } catch (e) {
+    if (notify) showToast('Could not save to browser storage.', 'error');
+  }
+}
+
+function loadCareerFromStorage() {
+  const saved = localStorage.getItem('swos_mgr_80_save');
+  if (!saved) return;
+  try {
+    G = JSON.parse(saved);
+    launchDashboard();
+    showToast(`Welcome back, ${G.managerName}!`, 'success');
+  } catch (e) {
+    showToast('Save file corrupted.', 'error');
+  }
+}
+
+function deleteSaveStorage() {
+  localStorage.removeItem('swos_mgr_80_save');
+  document.getElementById('save-banner').classList.add('hidden');
+  showToast('Saved career deleted.', 'info');
+}
+
+function launchDashboard() {
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('game-screen').classList.remove('hidden');
+
+  // Populate league & transfer nation filters
+  const lNat = document.getElementById('league-nation-filter');
+  const tNat = document.getElementById('tx-nation-filter');
+  lNat.innerHTML = '';
+  tNat.innerHTML = '<option value="ALL">All 10 Nations</option>';
+  const uClub = getUserClub();
+
+  NATIONS.forEach(n => {
+    lNat.add(new Option(`${n.flag} ${n.name}`, n.id));
+    tNat.add(new Option(`${n.flag} ${n.name}`, n.id));
+  });
+  lNat.value = uClub.nationId;
+  document.getElementById('league-div-filter').value = String(uClub.divIdx);
+
+  // Sync tactic dropdowns
+  document.getElementById('tactic-formation').value = G.tactics.formation;
+  document.getElementById('tactic-mentality').value = G.tactics.mentality;
+  document.getElementById('tactic-passing').value = G.tactics.passing;
+  document.getElementById('tactic-tackling').value = G.tactics.tackling;
+
+  refreshAllUI();
+  switchTab('squad');
+}
+
+/* ============================================================================
+   6. DASHBOARD RENDERING & TAB SWITCHING
+   ============================================================================ */
+function switchTab(tabName) {
+  const tabs = ['squad', 'match', 'leagues', 'euro', 'transfers', 'finances', 'history'];
+  tabs.forEach(t => {
+    document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+    document.getElementById(`tab-${t}`).classList.toggle('swos-tab-active', t === tabName);
+  });
+
+  if (tabName === 'squad') { renderSquadTable(); drawFormationBoard(); renderNextFixtureCard(); }
+  if (tabName === 'match') { resizePitchCanvas(); drawStaticPitch(); }
+  if (tabName === 'leagues') { renderLeagueTable(); }
+  if (tabName === 'euro') { renderChampionsCup(); }
+  if (tabName === 'transfers') { renderTransferMarket(); }
+  if (tabName === 'finances') { renderFinancesTab(); }
+  if (tabName === 'history') { renderHistoryTab(); }
+}
+
+function refreshAllUI() {
+  const club = getUserClub();
+  const nat = NATIONS.find(n => n.id === club.nationId);
+  const roster = getClubPlayers(club.id);
+  const totalWages = roster.reduce((acc, p) => acc + calcPlayerWage(p.ovr), 0);
+
+  document.getElementById('hdr-badge').style.background = `linear-gradient(135deg, ${club.c1} 50%, ${club.c2} 50%)`;
+  document.getElementById('hdr-club-name').textContent = club.name.toUpperCase();
+  document.getElementById('hdr-div-badge').textContent = `${nat.flag} ${nat.divs[club.divIdx]}`;
+  document.getElementById('hdr-mgr-name').textContent = G.managerName;
+  document.getElementById('hdr-season').textContent = `${G.seasonYear}-${String(G.seasonYear + 1).slice(-2)}`;
+  document.getElementById('hdr-week').textContent = G.phase === 'SEASON' ? `${G.week} / ${G.totalWeeks}` : 'END OF SEASON';
+
+  const cashEl = document.getElementById('hdr-cash');
+  cashEl.textContent = fmtMoney(club.cash);
+  cashEl.className = `text-xl font-bold ${club.cash >= 0 ? 'text-[#22cc44]' : 'text-[#ee3333]'}`;
+
+  document.getElementById('hdr-wages').textContent = fmtMoney(totalWages);
+  document.getElementById('hdr-ovr').textContent = calcClubOvr(club.id);
+
+  const advBtn = document.getElementById('main-advance-btn');
+  if (G.phase === 'OFFSEASON') {
+    advBtn.textContent = `START ${G.seasonYear + 1}-${String(G.seasonYear + 2).slice(-2)} SEASON ►`;
+  } else {
+    advBtn.textContent = `PLAY MATCHWEEK ${G.week} ►`;
+  }
+
+  renderSquadTable();
+  drawFormationBoard();
+  renderNextFixtureCard();
+}
+
+function renderSquadTable() {
+  const club = getUserClub();
+  const roster = getClubPlayers(club.id).sort((a, b) => {
+    const sa = a.lineupSlot >= 0 ? a.lineupSlot : 99;
+    const sb = b.lineupSlot >= 0 ? b.lineupSlot : 99;
+    return sa - sb || b.ovr - a.ovr;
+  });
+
+  const tbody = document.getElementById('squad-table-body');
+  tbody.innerHTML = '';
+
+  roster.forEach(p => {
+    const isStarter = p.lineupSlot >= 0 && p.lineupSlot < 11;
+    const isSel = selectedSwapPlayerId === p.id;
+    const tr = document.createElement('tr');
+    if (isSel) tr.className = 'row-highlight';
+
+    const roleTag = isStarter
+      ? `<span class="bg-[#22cc44] text-black px-1.5 py-0.5 text-sm font-bold">XI #${p.lineupSlot + 1}</span>`
+      : `<span class="bg-[#1b3b75] text-[#8ec5ff] px-1.5 py-0.5 text-sm">SUB</span>`;
+
+    const fitColor = p.fitness >= 80 ? 'text-[#22cc44]' : p.fitness >= 60 ? 'text-[#ffcc00]' : 'text-[#ee3333]';
+
+    tr.innerHTML = `
+      <td>${roleTag}</td>
+      <td class="font-bold text-[#ffcc00]">${p.pos}</td>
+      <td class="cursor-pointer font-bold ${p.isLegend ? 'text-[#fff099]' : 'text-white'}" onclick="selectSwapPlayer(${p.id})">
+        ${p.name} ${p.isLegend ? '★' : ''}
+      </td>
+      <td>${p.age}</td>
+      <td class="font-bold text-[#22cc44]">${p.ovr}</td>
+      <td>${p.pac}</td>
+      <td>${p.sho}</td>
+      <td>${p.pas}</td>
+      <td>${p.def}</td>
+      <td class="${fitColor}">${p.fitness}%</td>
+      <td>${fmtMoney(calcPlayerWage(p.ovr))}</td>
+      <td>
+        <button onclick="openSellPlayerModal(${p.id})" class="swos-btn px-2 py-0.5 text-[8px]">SELL</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function selectSwapPlayer(playerId) {
+  if (selectedSwapPlayerId === null) {
+    selectedSwapPlayerId = playerId;
+    const p = G.players.find(x => x.id === playerId);
+    document.getElementById('swap-indicator').textContent = `${p.name} (${p.pos})`;
+    renderSquadTable();
+    return;
+  }
+
+  if (selectedSwapPlayerId === playerId) {
+    selectedSwapPlayerId = null;
+    document.getElementById('swap-indicator').textContent = 'None';
+    renderSquadTable();
+    return;
+  }
+
+  const p1 = G.players.find(x => x.id === selectedSwapPlayerId);
+  const p2 = G.players.find(x => x.id === playerId);
+  const tmp = p1.lineupSlot;
+  p1.lineupSlot = p2.lineupSlot;
+  p2.lineupSlot = tmp;
+
+  selectedSwapPlayerId = null;
+  document.getElementById('swap-indicator').textContent = 'None';
+  showToast(`Swapped ${p1.name} & ${p2.name}`, 'info');
+  renderSquadTable();
+  drawFormationBoard();
+}
+
+function updateTactics() {
+  G.tactics.formation = document.getElementById('tactic-formation').value;
+  G.tactics.mentality = document.getElementById('tactic-mentality').value;
+  G.tactics.passing = document.getElementById('tactic-passing').value;
+  G.tactics.tackling = document.getElementById('tactic-tackling').value;
+  drawFormationBoard();
+}
+
+function getFormationCoords(formation) {
+  // Normalized coordinates (x: 0..1 left-to-right attack, y: 0..1 top-to-bottom)
+  const map = {
+    '4-4-2': [
+      [0.08, 0.5],
+      [0.26, 0.16], [0.24, 0.39], [0.24, 0.61], [0.26, 0.84],
+      [0.52, 0.15], [0.50, 0.39], [0.50, 0.61], [0.52, 0.85],
+      [0.78, 0.36], [0.78, 0.64]
+    ],
+    '4-3-3': [
+      [0.08, 0.5],
+      [0.26, 0.16], [0.24, 0.39], [0.24, 0.61], [0.26, 0.84],
+      [0.50, 0.25], [0.48, 0.50], [0.50, 0.75],
+      [0.78, 0.18], [0.82, 0.50], [0.78, 0.82]
+    ],
+    '3-5-2': [
+      [0.08, 0.5],
+      [0.24, 0.24], [0.22, 0.50], [0.24, 0.76],
+      [0.50, 0.12], [0.46, 0.34], [0.48, 0.50], [0.46, 0.66], [0.50, 0.88],
+      [0.78, 0.36], [0.78, 0.64]
+    ],
+    '5-3-2': [
+      [0.08, 0.5],
+      [0.28, 0.12], [0.23, 0.31], [0.21, 0.50], [0.23, 0.69], [0.28, 0.88],
+      [0.52, 0.26], [0.50, 0.50], [0.52, 0.74],
+      [0.78, 0.37], [0.78, 0.63]
+    ],
+    '4-2-4': [
+      [0.08, 0.5],
+      [0.26, 0.16], [0.24, 0.39], [0.24, 0.61], [0.26, 0.84],
+      [0.48, 0.35], [0.48, 0.65],
+      [0.76, 0.14], [0.80, 0.38], [0.80, 0.62], [0.76, 0.86]
+    ]
+  };
+  return map[formation] || map['4-4-2'];
+}
+
+function drawFormationBoard() {
+  const canvas = document.getElementById('formation-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+
+  // Striped pitch
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#2b8a3e' : '#237032';
+    ctx.fillRect((w / 8) * i, 0, w / 8, h);
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(8, 8, w - 16, h - 16);
+  ctx.beginPath();
+  ctx.moveTo(w / 2, 8);
+  ctx.lineTo(w / 2, h - 8);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(w / 2, h / 2, 24, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const club = getUserClub();
+  const xi = getStartingXI(club.id);
+  const coords = getFormationCoords(G.tactics.formation);
+
+  coords.forEach((pt, idx) => {
+    const px = pt[0] * w;
+    const py = pt[1] * h;
+    const p = xi[idx];
+
+    ctx.fillStyle = club.c1;
+    ctx.beginPath();
+    ctx.arc(px, py, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = club.c2;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    if (p) {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '11px VT323, monospace';
+      ctx.textAlign = 'center';
+      const shortName = p.name.split(' ').pop().slice(0, 9);
+      ctx.fillText(shortName, px, py + 19);
+    }
+  });
+}
+
+function getNextUserFixture() {
+  if (G.phase !== 'SEASON') return null;
+  const club = getUserClub();
+  const divRounds = G.fixtures[`${club.nationId}_${club.divIdx}`];
+  if (!divRounds || G.week > divRounds.length) return null;
+  const round = divRounds[G.week - 1];
+  return round.find(m => m.homeId === club.id || m.awayId === club.id);
+}
+
+function renderNextFixtureCard() {
+  const card = document.getElementById('next-fixture-card');
+  const fix = getNextUserFixture();
+  if (!fix) {
+    card.innerHTML = `<div class="pixel-font text-[10px] text-[#ffcc00]">SEASON COMPLETE!</div>
+      <p class="text-lg mt-1">All league & European fixtures finished. Click START NEXT SEASON to process aging, promotions & regens.</p>`;
+    return;
+  }
+  const home = getClub(fix.homeId);
+  const away = getClub(fix.awayId);
+  card.innerHTML = `
+    <div class="pixel-font text-[9px] text-[#ffcc00] mb-1">NEXT FIXTURE • MATCHWEEK ${G.week}</div>
+    <div class="flex items-center justify-between text-xl font-bold">
+      <span>${home.name} (${calcClubOvr(home.id)})</span>
+      <span class="text-[#8ec5ff]">VS</span>
+      <span>${away.name} (${calcClubOvr(away.id)})</span>
+    </div>
+    <div class="text-sm text-gray-300 mt-1">Venue: ${home.stadium} (Cap: ${home.capacity.toLocaleString()})</div>
+  `;
+}
+
+/* ============================================================================
+   7. REAL-TIME TOP-DOWN SENSIBLE SOCCER 2D MATCH ENGINE
+   ============================================================================ */
+let matchState = null;
+let matchAnimFrame = null;
+
+function handleAdvanceAction() {
+  if (G.phase === 'OFFSEASON') {
+    advanceToNextSeason();
+    return;
+  }
+  const fix = getNextUserFixture();
+  if (!fix) {
+    G.phase = 'OFFSEASON';
+    refreshAllUI();
+    return;
+  }
+  prepareMatch(fix);
+  switchTab('match');
+}
+
+function prepareMatch(fixture) {
+  if (matchAnimFrame) cancelAnimationFrame(matchAnimFrame);
+
+  const home = getClub(fixture.homeId);
+  const away = getClub(fixture.awayId);
+  const userIsHome = home.id === G.userClubId;
+
+  const homeXI = getStartingXI(home.id);
+  const awayXI = getStartingXI(away.id);
+  const homeCoords = getFormationCoords(userIsHome ? G.tactics.formation : '4-4-2');
+  const awayCoords = getFormationCoords(!userIsHome ? G.tactics.formation : '4-4-2').map(([x, y]) => [1 - x, 1 - y]);
+
+  const makeAgents = (xi, coords, isHome) => xi.map((p, idx) => ({
+    player: p,
+    isHome,
+    homeX: coords[idx][0],
+    homeY: coords[idx][1],
+    x: coords[idx][0],
+    y: coords[idx][1],
+    vx: 0,
+    vy: 0,
+    animTimer: Math.random() * 10,
+    tackleCooldown: 0
+  }));
+
+  matchState = {
+    fixture,
+    home,
+    away,
+    userIsHome,
+    running: false,
+    finished: false,
+    speed: 1,
+    minute: 0,
+    elapsedSec: 0,
+    totalDurationSec: 54, // 54s at 1x = 90 simulated minutes
+    hg: 0,
+    ag: 0,
+    subsLeft: 3,
+    stats: { shotsH: 0, shotsA: 0, sotH: 0, sotA: 0, possFramesH: 1, possFramesA: 1, foulsH: 0, foulsA: 0 },
+    ball: { x: 0.5, y: 0.5, z: 0, vx: 0, vy: 0, vz: 0, owner: null, lastTouchHome: true },
+    agents: [
+      ...makeAgents(homeXI, homeCoords, true),
+      ...makeAgents(awayXI, awayCoords, false)
+    ],
+    bannerTimer: 0
+  };
+
+  // Kickoff possession to home striker
+  matchState.ball.owner = matchState.agents[10];
+
+  document.getElementById('match-home-name').textContent = home.name;
+  document.getElementById('match-away-name').textContent = away.name;
+  document.getElementById('match-home-swatch').style.background = `linear-gradient(90deg, ${home.c1} 50%, ${home.c2} 50%)`;
+  document.getElementById('match-away-swatch').style.background = `linear-gradient(90deg, ${away.c1} 50%, ${away.c2} 50%)`;
+  document.getElementById('match-score').textContent = '0 - 0';
+  document.getElementById('match-clock').textContent = '0\' KICKOFF READY';
+  document.getElementById('subs-left-count').textContent = '3';
+  document.getElementById('btn-kickoff').disabled = false;
+  document.getElementById('btn-instant-sim').disabled = false;
+  document.getElementById('live-mentality-select').value = G.tactics.mentality;
+
+  document.getElementById('match-commentary').innerHTML =
+    `<div class="text-[#ffcc00]">0' — Packed house at ${home.stadium} (${home.capacity.toLocaleString()} fans)!</div>`;
+  updateMatchStatsUI();
+  resizePitchCanvas();
+  drawPitchFrame();
+}
+
+function resizePitchCanvas() {
+  const canvas = document.getElementById('pitch-canvas');
+  if (!canvas) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = Math.max(480, Math.floor(rect.width));
+  canvas.height = Math.max(300, Math.floor(rect.height));
+}
+
+function setMatchSpeed(spd) {
+  if (!matchState) return;
+  matchState.speed = spd;
+  [1, 2, 4].forEach(s => {
+    document.getElementById(`spd-${s}`).classList.toggle('swos-tab-active', s === spd);
+  });
+}
+
+function changeLiveMentality(val) {
+  G.tactics.mentality = val;
+  document.getElementById('tactic-mentality').value = val;
+  addCommentary(`Manager signals "${val.toUpperCase()}" mentality from the touchline!`);
+}
+
+function addCommentary(text, color = '#ffffff') {
+  const box = document.getElementById('match-commentary');
+  const div = document.createElement('div');
+  div.style.color = color;
+  div.textContent = text;
+  box.prepend(div);
+}
+
+function triggerPitchBanner(text) {
+  const el = document.getElementById('pitch-banner');
+  document.getElementById('pitch-banner-text').textContent = text;
+  el.classList.remove('hidden');
+  matchState.bannerTimer = 1.4;
+}
+
+function startLiveMatch() {
+  if (!matchState || matchState.finished) return;
+  if (matchState.running) return;
+  matchState.running = true;
+  document.getElementById('btn-kickoff').disabled = true;
+  addCommentary(`1' — Peep! The referee blows the whistle and we are underway!`, '#22cc44');
+
+  let lastTime = performance.now();
+  function loop(now) {
+    if (!matchState || matchState.finished) return;
+    const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (matchState.running) {
+      const steps = matchState.speed;
+      for (let i = 0; i < steps; i++) {
+        stepMatchPhysics(rawDt);
+        if (matchState.finished) break;
+      }
+    }
+    drawPitchFrame();
+    if (!matchState.finished) {
+      matchAnimFrame = requestAnimationFrame(loop);
+    }
+  }
+  matchAnimFrame = requestAnimationFrame(loop);
+}
+
+function stepMatchPhysics(dt) {
+  const m = matchState;
+  if (m.bannerTimer > 0) {
+    m.bannerTimer -= dt;
+    if (m.bannerTimer <= 0) {
+      document.getElementById('pitch-banner').classList.add('hidden');
+    }
+  }
+
+  m.elapsedSec += dt;
+  m.minute = Math.min(90, Math.floor((m.elapsedSec / m.totalDurationSec) * 90));
+  document.getElementById('match-clock').textContent = `${m.minute}' LIVE`;
+
+  if (m.elapsedSec >= m.totalDurationSec) {
+    concludeLiveMatch();
+    return;
+  }
+
+  const ball = m.ball;
+
+  // Update Ball Physics
+  if (ball.owner) {
+    const dir = ball.owner.isHome ? 1 : -1;
+    ball.x = ball.owner.x + dir * 0.011;
+    ball.y = ball.owner.y + 0.004;
+    ball.z = 0;
+    if (ball.owner.isHome) m.stats.possFramesH++;
+    else m.stats.possFramesA++;
+  } else {
+    ball.x += ball.vx * dt;
+    ball.y += ball.vy * dt;
+    ball.z = Math.max(0, ball.z + ball.vz * dt);
+    ball.vz -= 0.45 * dt;
+    ball.vx *= 0.985;
+    ball.vy *= 0.985;
+
+    // Check Goal Scoring (Goals at x=0 and x=1, y between 0.41 and 0.59)
+    if (ball.x >= 0.995 && ball.y >= 0.41 && ball.y <= 0.59) {
+      scoreGoal(true);
+      return;
+    }
+    if (ball.x <= 0.005 && ball.y >= 0.41 && ball.y <= 0.59) {
+      scoreGoal(false);
+      return;
+    }
+
+    // Bounce off touchlines / goal lines
+    if (ball.y < 0.03) { ball.y = 0.03; ball.vy = Math.abs(ball.vy) * 0.7; }
+    if (ball.y > 0.97) { ball.y = 0.97; ball.vy = -Math.abs(ball.vy) * 0.7; }
+    if (ball.x < 0.02) { ball.x = 0.02; ball.vx = Math.abs(ball.vx) * 0.6; }
+    if (ball.x > 0.98) { ball.x = 0.98; ball.vx = -Math.abs(ball.vx) * 0.6; }
+  }
+
+  // Update 22 Players AI
+  m.agents.forEach((ag, idx) => {
+    if (ag.tackleCooldown > 0) ag.tackleCooldown -= dt;
+
+    const isUserTeam = (ag.isHome && m.userIsHome) || (!ag.isHome && !m.userIsHome);
+    const ment = isUserTeam ? G.tactics.mentality : 'balanced';
+    const mentShift = ment === 'attacking' ? 0.09 : ment === 'defensive' ? -0.08 : 0;
+    const dir = ag.isHome ? 1 : -1;
+
+    // Target position shifts dynamically with ball X
+    const isGK = (idx === 0 || idx === 11);
+    let tx = ag.homeX + (ball.x - 0.5) * (isGK ? 0.04 : 0.48) + dir * mentShift;
+    let ty = ag.homeY + (ball.y - 0.5) * (isGK ? 0.22 : 0.35);
+
+    tx = clamp(tx, 0.03, 0.97);
+    ty = clamp(ty, 0.05, 0.95);
+
+    // Closest outfield player chases loose ball or presses carrier
+    const distBall = Math.hypot(ball.x - ag.x, ball.y - ag.y);
+    if (!isGK && distBall < 0.24 && (!ball.owner || ball.owner.isHome !== ag.isHome)) {
+      tx = ball.x;
+      ty = ball.y;
+    }
+
+    const speedStat = (0.11 + (ag.player.pac / 100) * 0.09) * (ball.owner === ag ? 0.92 : 1.0);
+    const dx = tx - ag.x;
+    const dy = ty - ag.y;
+    const d = Math.hypot(dx, dy);
+
+    if (d > 0.004) {
+      ag.vx = (dx / d) * speedStat;
+      ag.vy = (dy / d) * speedStat;
+      ag.x += ag.vx * dt;
+      ag.y += ag.vy * dt;
+      ag.animTimer += dt * 12;
+    } else {
+      ag.vx = 0;
+      ag.vy = 0;
+    }
+
+    // Loose ball pickup
+    if (!ball.owner && distBall < 0.022 && ag.tackleCooldown <= 0) {
+      // Goalkeeper save check if shot was fast
+      const ballSpeed = Math.hypot(ball.vx, ball.vy);
+      if (isGK && ballSpeed > 0.32) {
+        const saveChance = 0.45 + (ag.player.def / 200);
+        if (Math.random() < saveChance) {
+          ball.owner = ag;
+          ball.vx = 0; ball.vy = 0;
+          addCommentary(`${m.minute}' — Great diving save by ${ag.player.name}!`, '#8ec5ff');
+          return;
+        }
+      } else if (ballSpeed < 0.42) {
+        ball.owner = ag;
+        ball.vx = 0; ball.vy = 0;
+      }
+    }
+
+    // Ball Carrier Decision Making (Dribble, Pass, or SWOS Banana Shot!)
+    if (ball.owner === ag) {
+      const goalX = ag.isHome ? 1.0 : 0.0;
+      const distGoal = Math.hypot(goalX - ag.x, 0.5 - ag.y);
+
+      // Drive toward opponent goal
+      ag.x += dir * speedStat * 0.85 * dt;
+      ag.y += (0.5 - ag.y) * 0.4 * dt;
+
+      // Check opponent pressure -> Tackle or Pass
+      const nearestOpp = m.agents.find(o => o.isHome !== ag.isHome && Math.hypot(o.x - ag.x, o.y - ag.y) < 0.024);
+      if (nearestOpp && nearestOpp.tackleCooldown <= 0) {
+        const tacklePower = nearestOpp.player.def + randInt(-18, 18);
+        const dribblePower = ag.player.pac + randInt(-15, 15);
+        if (tacklePower > dribblePower) {
+          // Sliding tackle!
+          ball.owner = nearestOpp;
+          ag.tackleCooldown = 0.9;
+          if (Math.random() < 0.08) {
+            if (nearestOpp.isHome) m.stats.foulsH++; else m.stats.foulsA++;
+            addCommentary(`${m.minute}' — Crunch! Slide tackle by ${nearestOpp.player.name}!`, '#ffaa44');
+          }
+          return;
+        }
+      }
+
+      // Shoot if in range!
+      if (distGoal < 0.31 && Math.random() < 0.065) {
+        const targetY = 0.43 + Math.random() * 0.14 + (Math.random() - 0.5) * (1 - ag.player.sho / 115) * 0.16;
+        const shotSpeed = 0.58 + (ag.player.sho / 100) * 0.25;
+        const angle = Math.atan2(targetY - ag.y, goalX - ag.x);
+        ball.owner = null;
+        ball.lastTouchHome = ag.isHome;
+        ball.vx = Math.cos(angle) * shotSpeed;
+        ball.vy = Math.sin(angle) * shotSpeed;
+        ball.vz = 0.14;
+        ag.tackleCooldown = 0.5;
+
+        if (ag.isHome) {
+          m.stats.shotsH++;
+          if (targetY >= 0.41 && targetY <= 0.59) m.stats.sotH++;
+        } else {
+          m.stats.shotsA++;
+          if (targetY >= 0.41 && targetY <= 0.59) m.stats.sotA++;
+        }
+        return;
+      }
+
+      // Pass to a forward teammate
+      if (Math.random() < 0.045) {
+        const mates = m.agents.filter(t => t.isHome === ag.isHome && t !== ag && (t.x - ag.x) * dir > 0.04);
+        if (mates.length > 0) {
+          const targetMate = mates[randInt(0, mates.length - 1)];
+          const angle = Math.atan2(targetMate.y - ag.y, targetMate.x - ag.x);
+          const passSpd = 0.46 + (ag.player.pas / 100) * 0.18;
+          ball.owner = null;
+          ball.lastTouchHome = ag.isHome;
+          ball.vx = Math.cos(angle) * passSpd;
+          ball.vy = Math.sin(angle) * passSpd;
+          ag.tackleCooldown = 0.4;
+        }
+      }
+    }
+  });
+
+  if (Math.random() < 0.08) updateMatchStatsUI();
+}
+
+function scoreGoal(homeScored) {
+  const m = matchState;
+  const scorers = m.agents.filter(a => a.isHome === homeScored).slice(1); // Outfield
+  // Weight toward strikers/midfielders
+  const scorerAgent = scorers[randInt(3, scorers.length - 1)] || scorers[0];
+  scorerAgent.player.goals++;
+
+  if (homeScored) {
+    m.hg++;
+    triggerPitchBanner(`GOAL! ${m.home.name.toUpperCase()}!`);
+    addCommentary(`${m.minute}' — GOOOAAAL!! ${scorerAgent.player.name} buries a classic SWOS curler for ${m.home.name}! (${m.hg}-${m.ag})`, '#22cc44');
+  } else {
+    m.ag++;
+    triggerPitchBanner(`GOAL! ${m.away.name.toUpperCase()}!`);
+    addCommentary(`${m.minute}' — GOAL! ${scorerAgent.player.name} finishes clinically for ${m.away.name}! (${m.hg}-${m.ag})`, '#ee3333');
+  }
+
+  document.getElementById('match-score').textContent = `${m.hg} - ${m.ag}`;
+  updateMatchStatsUI();
+
+  // Reset positions for center kickoff
+  const homeCoords = getFormationCoords(m.userIsHome ? G.tactics.formation : '4-4-2');
+  const awayCoords = getFormationCoords(!m.userIsHome ? G.tactics.formation : '4-4-2').map(([x, y]) => [1 - x, 1 - y]);
+  m.agents.forEach((ag, i) => {
+    const c = i < 11 ? homeCoords[i] : awayCoords[i - 11];
+    ag.x = c[0];
+    ag.y = c[1];
+  });
+  m.ball.x = 0.5;
+  m.ball.y = 0.5;
+  m.ball.vx = 0;
+  m.ball.vy = 0;
+  m.ball.owner = homeScored ? m.agents[21] : m.agents[10];
+}
+
+function updateMatchStatsUI() {
+  if (!matchState) return;
+  const s = matchState.stats;
+  document.getElementById('stat-shots-h').textContent = s.shotsH;
+  document.getElementById('stat-shots-a').textContent = s.shotsA;
+  document.getElementById('stat-sot-h').textContent = s.sotH;
+  document.getElementById('stat-sot-a').textContent = s.sotA;
+  const tot = s.possFramesH + s.possFramesA;
+  const pH = Math.round((s.possFramesH / tot) * 100);
+  document.getElementById('stat-poss-h').textContent = `${pH}%`;
+  document.getElementById('stat-poss-a').textContent = `${100 - pH}%`;
+  document.getElementById('stat-fouls-h').textContent = s.foulsH;
+  document.getElementById('stat-fouls-a').textContent = s.foulsA;
+}
+
+function openLiveSubModal() {
+  if (!matchState || matchState.finished) return;
+  if (matchState.subsLeft <= 0) {
+    showToast('No substitutions remaining!', 'error');
+    return;
+  }
+  const club = getUserClub();
+  const bench = getClubPlayers(club.id).filter(p => p.lineupSlot === -1);
+  const onPitch = matchState.agents.filter(a => a.isHome === matchState.userIsHome);
+
+  let html = `<div class="space-y-3">
+    <div>
+      <label class="pixel-font text-[9px] text-[#8ec5ff] block mb-1">PLAYER OFF:</label>
+      <select id="sub-off-select" class="swos-select w-full">
+        ${onPitch.map((a, idx) => `<option value="${idx}">${a.player.pos} - ${a.player.name} (OVR ${a.player.ovr})</option>`).join('')}
+      </select>
+    </div>
+    <div>
+      <label class="pixel-font text-[9px] text-[#8ec5ff] block mb-1">BENCH PLAYER ON:</label>
+      <select id="sub-on-select" class="swos-select w-full">
+        ${bench.map(p => `<option value="${p.id}">${p.pos} - ${p.name} (OVR ${p.ovr}, FIT ${p.fitness}%)</option>`).join('')}
+      </select>
+    </div>
+    <button onclick="executeLiveSub()" class="swos-btn swos-btn-green w-full">CONFIRM SUBSTITUTION</button>
+  </div>`;
+
+  openModal(`SUBSTITUTIONS (${matchState.subsLeft} LEFT)`, html);
+}
+
+function executeLiveSub() {
+  const offIdx = parseInt(document.getElementById('sub-off-select').value, 10);
+  const onId = parseInt(document.getElementById('sub-on-select').value, 10);
+  const onPlayer = G.players.find(p => p.id === onId);
+  const onPitch = matchState.agents.filter(a => a.isHome === matchState.userIsHome);
+  const targetAgent = onPitch[offIdx];
+
+  if (!targetAgent || !onPlayer) return;
+
+  const oldName = targetAgent.player.name;
+  const slot = targetAgent.player.lineupSlot;
+  targetAgent.player.lineupSlot = -1;
+  onPlayer.lineupSlot = slot;
+  targetAgent.player = onPlayer;
+
+  matchState.subsLeft--;
+  document.getElementById('subs-left-count').textContent = matchState.subsLeft;
+  addCommentary(`${matchState.minute}' — SUB: ${onPlayer.name} comes on for ${oldName}.`, '#ffcc00');
+  closeModal();
+}
+
+function instantSimMatch() {
+  if (!matchState || matchState.finished) return;
+  while (!matchState.finished) {
+    stepMatchPhysics(0.18);
+  }
+  drawPitchFrame();
+}
+
+function concludeLiveMatch() {
+  const m = matchState;
+  m.running = false;
+  m.finished = true;
+  document.getElementById('match-clock').textContent = 'FULL TIME';
+  document.getElementById('btn-instant-sim').disabled = true;
+  addCommentary(`90' — FULL TIME! Final Score: ${m.home.name} ${m.hg} - ${m.ag} ${m.away.name}`, '#ffcc00');
+
+  // Record user fixture result
+  m.fixture.played = true;
+  m.fixture.hg = m.hg;
+  m.fixture.ag = m.ag;
+  applyLeagueResult(m.home, m.away, m.hg, m.ag);
+
+  // Fatigue on user XI
+  m.agents.filter(a => a.isHome === m.userIsHome).forEach(a => {
+    a.player.fitness = clamp(a.player.fitness - randInt(7, 13), 45, 100);
+  });
+  // Bench recovers fitness
+  getClubPlayers(G.userClubId).filter(p => p.lineupSlot === -1).forEach(p => {
+    p.fitness = clamp(p.fitness + 15, 50, 100);
+  });
+
+  // Simulate all other AI matches across all 10 nations & 20 divisions for this matchweek
+  simulateAllOtherMatchesForWeek();
+
+  // Simulate European Champions Cup round on weeks 3, 7, 11, 14
+  if ([3, 7, 11, 14].includes(G.week)) {
+    simulateChampionsCupRound();
+  }
+
+  // Process weekly club economics (Ticket revenue + Weekly wage bill)
+  processWeeklyFinances(m.userIsHome);
+
+  // Random AI-to-AI transfers to keep the 1980s market lively
+  simulateAITransfers();
+
+  // Advance Matchweek
+  if (G.week < G.totalWeeks) {
+    G.week++;
+  } else {
+    G.phase = 'OFFSEASON';
+    awardSeasonPrizes();
+  }
+
+  saveCareerToStorage(false);
+  refreshAllUI();
+}
+
+/* ============================================================================
+   8. PIXEL-ART SWOS CANVAS RENDERER
+   ============================================================================ */
+function drawStaticPitch() {
+  const canvas = document.getElementById('pitch-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+
+  // Classic Mowed Grass Stripes
+  const stripes = 12;
+  for (let i = 0; i < stripes; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#2b8a3e' : '#237032';
+    ctx.fillRect((w / stripes) * i, 0, w / stripes + 1, h);
+  }
+
+  const padX = w * 0.03;
+  const padY = h * 0.05;
+  const pw = w - padX * 2;
+  const ph = h - padY * 2;
+
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(padX, padY, pw, ph);
+
+  // Halfway line & center circle
+  ctx.beginPath();
+  ctx.moveTo(w / 2, padY);
+  ctx.lineTo(w / 2, padY + ph);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(w / 2, h / 2, ph * 0.15, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Penalty boxes
+  const boxW = pw * 0.14;
+  const boxH = ph * 0.48;
+  ctx.strokeRect(padX, h / 2 - boxH / 2, boxW, boxH);
+  ctx.strokeRect(padX + pw - boxW, h / 2 - boxH / 2, boxW, boxH);
+
+  // Goals
+  const goalH = ph * 0.18;
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.fillRect(padX - 10, h / 2 - goalH / 2, 10, goalH);
+  ctx.strokeRect(padX - 10, h / 2 - goalH / 2, 10, goalH);
+  ctx.fillRect(padX + pw, h / 2 - goalH / 2, 10, goalH);
+  ctx.strokeRect(padX + pw, h / 2 - goalH / 2, 10, goalH);
+}
+
+function drawPitchFrame() {
+  drawStaticPitch();
+  if (!matchState) return;
+
+  const canvas = document.getElementById('pitch-canvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  const padX = w * 0.03;
+  const padY = h * 0.05;
+  const pw = w - padX * 2;
+  const ph = h - padY * 2;
+
+  // Sort agents by Y for proper 2.5D pixel overlap
+  const sortedAgents = [...matchState.agents].sort((a, b) => a.y - b.y);
+
+  sortedAgents.forEach(ag => {
+    const px = padX + ag.x * pw;
+    const py = padY + ag.y * ph;
+    const club = ag.isHome ? matchState.home : matchState.away;
+    const step = Math.floor(ag.animTimer) % 2;
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.fillRect(px - 6, py + 5, 12, 4);
+
+    // Pixelated Legs (Animated stride)
+    ctx.fillStyle = '#f5cba7';
+    if (Math.hypot(ag.vx, ag.vy) > 0.01) {
+      ctx.fillRect(px - 4, py + (step === 0 ? 2 : 4), 3, 5);
+      ctx.fillRect(px + 1, py + (step === 0 ? 4 : 2), 3, 5);
+    } else {
+      ctx.fillRect(px - 4, py + 3, 3, 4);
+      ctx.fillRect(px + 1, py + 3, 3, 4);
+    }
+
+    // Shorts
+    ctx.fillStyle = club.c2;
+    ctx.fillRect(px - 5, py - 1, 10, 4);
+
+    // Jersey Torso
+    ctx.fillStyle = club.c1;
+    ctx.fillRect(px - 6, py - 8, 12, 7);
+    ctx.fillStyle = club.c2;
+    ctx.fillRect(px - 2, py - 8, 4, 7);
+
+    // Pixel Head & Hair
+    ctx.fillStyle = '#f5cba7';
+    ctx.fillRect(px - 3, py - 13, 6, 5);
+    ctx.fillStyle = '#2b1b0e';
+    ctx.fillRect(px - 3, py - 14, 6, 2);
+
+    // Highlight ball carrier with golden indicator & surname
+    if (matchState.ball.owner === ag) {
+      ctx.fillStyle = '#ffcc00';
+      ctx.fillRect(px - 2, py - 19, 4, 3);
+      ctx.font = '13px VT323, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(ag.player.name.split(' ').pop(), px, py - 21);
+    }
+  });
+
+  // Draw White SWOS Ball + Shadow
+  const bx = padX + matchState.ball.x * pw;
+  const by = padY + matchState.ball.y * ph;
+  const bz = matchState.ball.z * 35;
+
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath();
+  ctx.arc(bx, by + 3, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(bx, by - bz, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+/* ============================================================================
+   9. LEAGUE SIMULATION, CHAMPIONS CUP, ECONOMICS & SEASON AGING/REGENS
+   ============================================================================ */
+function applyLeagueResult(home, away, hg, ag) {
+  home.stats.p++; away.stats.p++;
+  home.stats.gf += hg; home.stats.ga += ag;
+  away.stats.gf += ag; away.stats.ga += hg;
+
+  if (hg > ag) {
+    home.stats.w++; home.stats.pts += 2; // Classic 1980s 2-points-for-a-win!
+    away.stats.l++;
+  } else if (ag > hg) {
+    away.stats.w++; away.stats.pts += 2;
+    home.stats.l++;
+  } else {
+    home.stats.d++; home.stats.pts += 1;
+    away.stats.d++; away.stats.pts += 1;
+  }
+}
+
+function quickSimMatchScore(home, away) {
+  const hStr = calcClubOvr(home.id) + 3; // Home advantage
+  const aStr = calcClubOvr(away.id);
+  const diff = (hStr - aStr) / 10;
+  const hg = Math.max(0, Math.round(Math.random() * 2.6 + diff * 0.55));
+  const ag = Math.max(0, Math.round(Math.random() * 2.2 - diff * 0.45));
+
+  // Assign random goalscorers for golden boot race
+  const assignScorers = (clubId, goals) => {
+    const xi = getStartingXI(clubId).slice(1);
+    for (let i = 0; i < goals; i++) {
+      const p = xi[randInt(2, xi.length - 1)] || xi[0];
+      if (p) p.goals++;
+    }
+  };
+  assignScorers(home.id, hg);
+  assignScorers(away.id, ag);
+
+  return { hg, ag };
+}
+
+function simulateAllOtherMatchesForWeek() {
+  Object.keys(G.fixtures).forEach(key => {
+    const round = G.fixtures[key][G.week - 1];
+    if (!round) return;
+    round.forEach(fix => {
+      if (fix.played) return;
+      const home = getClub(fix.homeId);
+      const away = getClub(fix.awayId);
+      const res = quickSimMatchScore(home, away);
+      fix.played = true;
+      fix.hg = res.hg;
+      fix.ag = res.ag;
+      applyLeagueResult(home, away, res.hg, res.ag);
+    });
+  });
+}
+
+function simulateChampionsCupRound() {
+  const cup = G.euroCup;
+  if (!cup || cup.champion) return;
+
+  const winners = [];
+  cup.ties.forEach(tie => {
+    if (tie.played) return;
+    const h = getClub(tie.homeId);
+    const a = getClub(tie.awayId);
+    let res = quickSimMatchScore(h, a);
+    if (res.hg === res.ag) {
+      // Extra time / penalties winner
+      if (Math.random() < 0.5) res.hg++; else res.ag++;
+    }
+    tie.played = true;
+    tie.hg = res.hg;
+    tie.ag = res.ag;
+    tie.winnerId = res.hg > res.ag ? h.id : a.id;
+    winners.push(tie.winnerId);
+
+    // Prize money for advancing
+    const winClub = getClub(tie.winnerId);
+    winClub.cash += 120000;
+    if (winClub.id === G.userClubId) {
+      logFinance(`Champions Cup Win Bonus vs ${winClub.id === h.id ? a.name : h.name}`, 120000);
+      showToast(`${winClub.name} advanced in the Champions Cup! (+£120,000)`, 'success');
+    }
+  });
+
+  if (winners.length === 1) {
+    cup.champion = winners[0];
+    const champ = getClub(cup.champion);
+    champ.cash += 500000;
+    if (champ.id === G.userClubId) {
+      logFinance('EUROPEAN CHAMPIONS CUP WINNERS PRIZE!', 500000);
+      showToast('🏆 WE ARE EUROPEAN CHAMPIONS!! +£500,000', 'success');
+    }
+  } else if (winners.length > 1) {
+    const nextStageMap = { 8: 'Quarter-Finals', 4: 'Semi-Finals', 2: 'Final' };
+    cup.stage = nextStageMap[winners.length] || 'Next Round';
+    const nextTies = [];
+    for (let i = 0; i < winners.length; i += 2) {
+      nextTies.push({
+        homeId: winners[i],
+        awayId: winners[i + 1],
+        played: false,
+        hg: 0,
+        ag: 0,
+        winnerId: null
+      });
+    }
+    cup.ties = nextTies;
+  }
+}
+
+function processWeeklyFinances(userPlayedAtHome) {
+  const club = getUserClub();
+  const roster = getClubPlayers(club.id);
+  const wages = roster.reduce((s, p) => s + calcPlayerWage(p.ovr), 0);
+  club.cash -= wages;
+  logFinance(`Matchweek ${G.week} Player Wages`, -wages);
+
+  if (userPlayedAtHome) {
+    const attendance = Math.round(club.capacity * (0.72 + Math.random() * 0.26));
+    const ticketPrice = club.divIdx === 0 ? 6 : 4; // 1980s ticket prices (£4-£6)
+    const gate = attendance * ticketPrice;
+    club.cash += gate;
+    logFinance(`Gate Receipts (${attendance.toLocaleString()} fans)`, gate);
+  }
+}
+
+function awardSeasonPrizes() {
+  const club = getUserClub();
+  const divClubs = G.clubs.filter(c => c.nationId === club.nationId && c.divIdx === club.divIdx)
+    .sort((a, b) => (b.stats.pts - a.stats.pts) || ((b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga)));
+  const pos = divClubs.findIndex(c => c.id === club.id) + 1;
+  const prize = Math.max(100000, (9 - pos) * (club.divIdx === 0 ? 140000 : 65000));
+  club.cash += prize;
+  logFinance(`End of Season TV & Position #${pos} Prize`, prize);
+  showToast(`Season Finished! You placed #${pos} and earned ${fmtMoney(prize)}!`, 'success');
+}
+
+function advanceToNextSeason() {
+  // 1. Archive 1980-81 Champions before resetting tables
+  const engTop = G.clubs.filter(c => c.nationId === 'ENG' && c.divIdx === 0).sort((a, b) => b.stats.pts - a.stats.pts)[0];
+  const itaTop = G.clubs.filter(c => c.nationId === 'ITA' && c.divIdx === 0).sort((a, b) => b.stats.pts - a.stats.pts)[0];
+  const espTop = G.clubs.filter(c => c.nationId === 'ESP' && c.divIdx === 0).sort((a, b) => b.stats.pts - a.stats.pts)[0];
+  const euroChamp = G.euroCup.champion ? getClub(G.euroCup.champion).name : 'TBD';
+
+  const uClub = getUserClub();
+  const uDiv = G.clubs.filter(c => c.nationId === uClub.nationId && c.divIdx === uClub.divIdx)
+    .sort((a, b) => (b.stats.pts - a.stats.pts) || ((b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga)));
+  const uPos = uDiv.findIndex(c => c.id === uClub.id) + 1;
+
+  G.history.unshift({
+    season: `${G.seasonYear}-${String(G.seasonYear + 1).slice(-2)}`,
+    userClub: uClub.name,
+    userDiv: NATIONS.find(n => n.id === uClub.nationId).divs[uClub.divIdx],
+    userPos: uPos,
+    euroChamp,
+    highlights: `ENG: ${engTop.name} | ITA: ${itaTop.name} | ESP: ${espTop.name}`
+  });
+
+  // 2. Promotion & Relegation across all 10 nations (Top 2 up, Bottom 2 down)
+  NATIONS.forEach(nat => {
+    const top = G.clubs.filter(c => c.nationId === nat.id && c.divIdx === 0)
+      .sort((a, b) => (b.stats.pts - a.stats.pts) || ((b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga)));
+    const low = G.clubs.filter(c => c.nationId === nat.id && c.divIdx === 1)
+      .sort((a, b) => (b.stats.pts - a.stats.pts) || ((b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga)));
+
+    // Relegate bottom 2 from top division
+    top.slice(-2).forEach(c => {
+      c.divIdx = 1;
+      if (c.id === G.userClubId) showToast(`RELEGATED to ${nat.divs[1]}!`, 'error');
+    });
+    // Promote top 2 from lower division
+    low.slice(0, 2).forEach(c => {
+      c.divIdx = 0;
+      if (c.id === G.userClubId) showToast(`PROMOTED to ${nat.divs[0]}!`, 'success');
+    });
+  });
+
+  // 3. Player Aging (+1 year), Development, Decline & Retirement + Youth Regens
+  const retiredIds = [];
+  G.players.forEach(p => {
+    p.age += 1;
+    p.goals = 0;
+    p.assists = 0;
+    p.fitness = 100;
+
+    if (p.age <= 22) {
+      // Young talent growth
+      const boost = randInt(1, 3);
+      p.ovr = clamp(p.ovr + boost, 55, 94);
+      p.pac = clamp(p.pac + randInt(0, 2), 40, 96);
+      p.sho = clamp(p.sho + randInt(1, 3), 30, 96);
+      p.pas = clamp(p.pas + randInt(1, 3), 45, 96);
+      p.def = clamp(p.def + randInt(0, 2), 35, 96);
+    } else if (p.age >= 31) {
+      // Veteran decline
+      const drop = randInt(1, 3);
+      p.ovr = clamp(p.ovr - drop, 52, 92);
+      p.pac = clamp(p.pac - randInt(2, 4), 35, 90);
+    }
+
+    // Retirement check at age 34+
+    if (p.age >= 34 && Math.random() < (p.age - 33) * 0.28) {
+      retiredIds.push(p.id);
+      if (p.clubId === G.userClubId) {
+        showToast(`${p.name} (Age ${p.age}) has retired from football.`, 'info');
+      }
+    }
+  });
+
+  G.players = G.players.filter(p => !retiredIds.includes(p.id));
+
+  // Spawn 16-17 year old Regens to replenish clubs back to 16 players
+  G.clubs.forEach(club => {
+    const roster = getClubPlayers(club.id);
+    const positions = ['GK', 'DEF', 'MID', 'FWD'];
+    while (getClubPlayers(club.id).length < 16) {
+      const pos = positions[randInt(0, 3)];
+      const regen = generateProceduralPlayer(club.nationId, club.id, pos, club.rep - 6, randInt(16, 17));
+      G.players.push(regen);
+    }
+    // Ensure valid starting XI
+    getStartingXI(club.id);
+  });
+
+  // 4. Reset Season Stats & Generate New Fixtures
+  G.seasonYear += 1;
+  G.week = 1;
+  G.phase = 'SEASON';
+  G.clubs.forEach(c => {
+    c.stats = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+  });
+
+  generateSeasonFixtures();
+  initChampionsCup();
+  saveCareerToStorage(false);
+  refreshAllUI();
+  showToast(`Welcome to the ${G.seasonYear}-${String(G.seasonYear + 1).slice(-2)} Season!`, 'success');
+}
+
+/* ============================================================================
+   10. LEAGUES, CHAMPIONS CUP, TRANSFERS, FINANCES & HISTORY VIEWS
+   ============================================================================ */
+function renderLeagueTable() {
+  const natId = document.getElementById('league-nation-filter').value;
+  const divIdx = parseInt(document.getElementById('league-div-filter').value, 10);
+  const clubs = G.clubs.filter(c => c.nationId === natId && c.divIdx === divIdx)
+    .sort((a, b) => (b.stats.pts - a.stats.pts) || ((b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga)) || (b.stats.gf - a.stats.gf));
+
+  const tbody = document.getElementById('league-table-body');
+  tbody.innerHTML = '';
+
+  clubs.forEach((c, idx) => {
+    const tr = document.createElement('tr');
+    if (c.id === G.userClubId) tr.className = 'row-highlight';
+    const rankColor = idx < 2 ? 'text-[#22cc44]' : idx >= 6 ? 'text-[#ee3333]' : 'text-white';
+    const gd = c.stats.gf - c.stats.ga;
+
+    tr.innerHTML = `
+      <td class="font-bold ${rankColor}">${idx + 1}</td>
+      <td class="font-bold flex items-center gap-2">
+        <span class="w-3.5 h-3.5 inline-block border border-white" style="background:linear-gradient(90deg,${c.c1} 50%,${c.c2} 50%)"></span>
+        ${c.name}
+      </td>
+      <td>${c.stats.p}</td>
+      <td>${c.stats.w}</td>
+      <td>${c.stats.d}</td>
+      <td>${c.stats.l}</td>
+      <td>${c.stats.gf}</td>
+      <td>${c.stats.ga}</td>
+      <td>${gd >= 0 ? '+' + gd : gd}</td>
+      <td class="font-bold text-[#ffcc00]">${c.stats.pts}</td>
+      <td class="text-[#8ec5ff]">${calcClubOvr(c.id)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Top Scorers in this division
+  const clubIds = new Set(clubs.map(c => c.id));
+  const scorers = G.players.filter(p => clubIds.has(p.clubId) && p.goals > 0)
+    .sort((a, b) => b.goals - a.goals).slice(0, 10);
+
+  const scBox = document.getElementById('div-top-scorers');
+  if (!scorers.length) {
+    scBox.innerHTML = '<div class="text-gray-400">No goals scored yet this season.</div>';
+  } else {
+    scBox.innerHTML = scorers.map((p, i) => `
+      <div class="flex justify-between border-b border-[#1d468c] pb-1">
+        <span>${i + 1}. ${p.name} <span class="text-sm text-[#8ec5ff]">(${getClub(p.clubId).name})</span></span>
+        <span class="font-bold text-[#ffcc00]">${p.goals}</span>
+      </div>
+    `).join('');
+  }
+}
+
+function renderChampionsCup() {
+  const cup = G.euroCup;
+  document.getElementById('euro-stage-badge').textContent =
+    cup.champion ? `CHAMPIONS: ${getClub(cup.champion).name.toUpperCase()}` : cup.stage.toUpperCase();
+
+  const box = document.getElementById('euro-bracket-container');
+  box.innerHTML = '';
+
+  cup.ties.forEach((tie, idx) => {
+    const h = getClub(tie.homeId);
+    const a = getClub(tie.awayId);
+    const hNat = NATIONS.find(n => n.id === h.nationId);
+    const aNat = NATIONS.find(n => n.id === a.nationId);
+    const isUser = h.id === G.userClubId || a.id === G.userClubId;
+
+    const card = document.createElement('div');
+    card.className = `swos-subpanel p-3 ${isUser ? 'border-2 !border-[#ffcc00]' : ''}`;
+    card.innerHTML = `
+      <div class="pixel-font text-[8px] text-[#8ec5ff] mb-2">TIE #${idx + 1} • ${cup.stage}</div>
+      <div class="flex justify-between items-center text-xl ${tie.winnerId === h.id ? 'text-[#22cc44] font-bold' : ''}">
+        <span>${hNat.flag} ${h.name}</span>
+        <span>${tie.played ? tie.hg : '-'}</span>
+      </div>
+      <div class="flex justify-between items-center text-xl mt-1 ${tie.winnerId === a.id ? 'text-[#22cc44] font-bold' : ''}">
+        <span>${aNat.flag} ${a.name}</span>
+        <span>${tie.played ? tie.ag : '-'}</span>
+      </div>
+    `;
+    box.appendChild(card);
+  });
+}
+
+function renderTransferMarket() {
+  const q = document.getElementById('tx-search').value.toLowerCase();
+  const posF = document.getElementById('tx-pos-filter').value;
+  const natF = document.getElementById('tx-nation-filter').value;
+  const ageF = document.getElementById('tx-age-filter').value;
+
+  const list = G.players.filter(p => {
+    if (p.clubId === G.userClubId) return false;
+    const club = getClub(p.clubId);
+    if (posF !== 'ALL' && p.pos !== posF) return false;
+    if (natF !== 'ALL' && club.nationId !== natF) return false;
+    if (ageF === 'YOUNG' && p.age > 21) return false;
+    if (ageF === 'PRIME' && (p.age < 22 || p.age > 28)) return false;
+    if (ageF === 'VET' && p.age < 29) return false;
+    if (q && !p.name.toLowerCase().includes(q) && !club.name.toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => b.ovr - a.ovr).slice(0, 75);
+
+  const tbody = document.getElementById('transfer-table-body');
+  tbody.innerHTML = '';
+
+  list.forEach(p => {
+    const club = getClub(p.clubId);
+    const nat = NATIONS.find(n => n.id === club.nationId);
+    const val = calcPlayerValue(p);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="font-bold ${p.isLegend ? 'text-[#fff099]' : 'text-white'}">${p.name} ${p.isLegend ? '★' : ''}</td>
+      <td>${p.age}</td>
+      <td class="text-[#ffcc00] font-bold">${p.pos}</td>
+      <td>${club.name}</td>
+      <td>${nat.flag} ${nat.name}</td>
+      <td class="font-bold text-[#22cc44]">${p.ovr}</td>
+      <td class="text-sm text-[#8ec5ff]">${p.pac}/${p.sho}/${p.pas}/${p.def}</td>
+      <td class="text-[#ffcc00]">${fmtMoney(val)}</td>
+      <td>
+        <button onclick="openBuyPlayerModal(${p.id})" class="swos-btn swos-btn-green px-2 py-1 text-[8px]">BID</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function openBuyPlayerModal(playerId) {
+  const p = G.players.find(x => x.id === playerId);
+  const seller = getClub(p.clubId);
+  const user = getUserClub();
+  const estVal = calcPlayerValue(p);
+
+  const html = `
+    <div class="space-y-3">
+      <div class="swos-subpanel p-3">
+        <div class="text-xl font-bold text-[#ffcc00]">${p.name} (Age ${p.age} • ${p.pos} • OVR ${p.ovr})</div>
+        <div>Current Club: <strong>${seller.name}</strong></div>
+        <div>Market Valuation: <span class="text-[#22cc44]">${fmtMoney(estVal)}</span> • Wage: ${fmtMoney(calcPlayerWage(p.ovr))}/wk</div>
+        <div>Your Bank Balance: <strong class="text-[#ffcc00]">${fmtMoney(user.cash)}</strong></div>
+      </div>
+      <div>
+        <label class="pixel-font text-[9px] text-[#8ec5ff] block mb-1">TRANSFER BID AMOUNT (£):</label>
+        <input id="bid-amount-input" type="number" step="10000" value="${estVal}" class="swos-input w-full">
+      </div>
+      <button onclick="submitTransferBid(${p.id})" class="swos-btn swos-btn-gold w-full">SUBMIT OFFICIAL OFFER</button>
+    </div>
+  `;
+  openModal('TRANSFER NEGOTIATION', html);
+}
+
+function submitTransferBid(playerId) {
+  const p = G.players.find(x => x.id === playerId);
+  const seller = getClub(p.clubId);
+  const user = getUserClub();
+  const bid = parseInt(document.getElementById('bid-amount-input').value, 10);
+
+  if (isNaN(bid) || bid <= 0) return;
+  if (bid > user.cash) {
+    showToast('Insufficient funds in club bank balance!', 'error');
+    return;
+  }
+  if (getClubPlayers(user.id).length >= 22) {
+    showToast('Max squad size (22) reached! Sell a player first.', 'error');
+    return;
+  }
+
+  const asking = calcPlayerValue(p) * (p.listed ? 0.92 : 1.08);
+  if (bid >= asking) {
+    user.cash -= bid;
+    seller.cash += bid;
+    p.clubId = user.id;
+    p.lineupSlot = -1;
+    p.listed = false;
+    logFinance(`Signed ${p.name} from ${seller.name}`, -bid);
+    closeModal();
+    refreshAllUI();
+    renderTransferMarket();
+    showToast(`TRANSFER COMPLETE! ${p.name} signs for ${user.name}!`, 'success');
+  } else {
+    showToast(`${seller.name} rejected ${fmtMoney(bid)}! They want around ${fmtMoney(Math.round(asking / 5000) * 5000)}.`, 'error');
+  }
+}
+
+function openSellPlayerModal(playerId) {
+  const p = G.players.find(x => x.id === playerId);
+  const user = getUserClub();
+  if (getClubPlayers(user.id).length <= 12) {
+    showToast('Cannot sell! You need at least 12 players in your squad.', 'error');
+    return;
+  }
+  const offer = Math.round(calcPlayerValue(p) * 0.85);
+  const html = `
+    <div class="space-y-3">
+      <p>Interested clubs are willing to pay <strong class="text-[#22cc44]">${fmtMoney(offer)}</strong> immediately for <strong>${p.name}</strong> (OVR ${p.ovr}).</p>
+      <button onclick="confirmSellPlayer(${p.id}, ${offer})" class="swos-btn swos-btn-green w-full">ACCEPT OFFER & SELL PLAYER</button>
+    </div>
+  `;
+  openModal('TRANSFER LIST / SELL PLAYER', html);
+}
+
+function confirmSellPlayer(playerId, fee) {
+  const p = G.players.find(x => x.id === playerId);
+  const user = getUserClub();
+  const buyers = G.clubs.filter(c => c.id !== user.id && c.cash >= fee);
+  const buyer = buyers.length ? buyers[randInt(0, buyers.length - 1)] : G.clubs.find(c => c.id !== user.id);
+
+  user.cash += fee;
+  buyer.cash = Math.max(200000, buyer.cash - fee);
+  p.clubId = buyer.id;
+  p.lineupSlot = -1;
+
+  logFinance(`Sold ${p.name} to ${buyer.name}`, fee);
+  closeModal();
+  refreshAllUI();
+  showToast(`Sold ${p.name} to ${buyer.name} for ${fmtMoney(fee)}!`, 'success');
+}
+
+function simulateAITransfers() {
+  for (let i = 0; i < 2; i++) {
+    const buyer = G.clubs[randInt(0, G.clubs.length - 1)];
+    if (buyer.id === G.userClubId || buyer.cash < 600000) continue;
+    const candidates = G.players.filter(p => p.clubId !== buyer.id && p.clubId !== G.userClubId && p.ovr <= buyer.rep + 2 && calcPlayerValue(p) < buyer.cash * 0.55);
+    if (!candidates.length) continue;
+    const target = candidates[randInt(0, candidates.length - 1)];
+    const seller = getClub(target.clubId);
+    if (getClubPlayers(seller.id).length <= 13) continue;
+    const fee = calcPlayerValue(target);
+    buyer.cash -= fee;
+    seller.cash += fee;
+    target.clubId = buyer.id;
+    target.lineupSlot = -1;
+  }
+}
+
+function logFinance(desc, amount) {
+  G.financeLog.unshift({
+    season: `${G.seasonYear}-${String(G.seasonYear + 1).slice(-2)}`,
+    week: G.week,
+    desc,
+    amount
+  });
+  if (G.financeLog.length > 40) G.financeLog.pop();
+}
+
+function renderFinancesTab() {
+  const club = getUserClub();
+  const roster = getClubPlayers(club.id);
+  const wages = roster.reduce((s, p) => s + calcPlayerWage(p.ovr), 0);
+  const estGate = Math.round(club.capacity * 0.85 * (club.divIdx === 0 ? 6 : 4));
+
+  document.getElementById('finance-summary-box').innerHTML = `
+    <div class="flex justify-between"><span>Current Bank Balance:</span><strong class="text-[#22cc44]">${fmtMoney(club.cash)}</strong></div>
+    <div class="flex justify-between"><span>Weekly Squad Wage Bill:</span><strong class="text-[#ee3333]">-${fmtMoney(wages)}</strong></div>
+    <div class="flex justify-between"><span>Est. Home Match Ticket Income:</span><strong class="text-[#ffcc00]">+${fmtMoney(estGate)}</strong></div>
+    <div class="flex justify-between"><span>Squad Size:</span><strong>${roster.length} / 22 Players</strong></div>
+  `;
+
+  document.getElementById('finance-log-box').innerHTML = G.financeLog.map(item => `
+    <div class="flex justify-between border-b border-[#1b3b75] pb-1">
+      <span>[${item.season} W${item.week}] ${item.desc}</span>
+      <span class="${item.amount >= 0 ? 'text-[#22cc44]' : 'text-[#ee3333]'} font-bold">
+        ${item.amount >= 0 ? '+' : ''}${fmtMoney(item.amount)}
+      </span>
+    </div>
+  `).join('');
+
+  const upgradeCost = Math.round(club.capacity * 18);
+  document.getElementById('stadium-info-box').innerHTML = `
+    <div>Stadium: <strong class="text-[#ffcc00]">${club.stadium}</strong></div>
+    <div>Current Capacity: <strong>${club.capacity.toLocaleString()} seats</strong></div>
+    <p class="text-base text-[#8ec5ff]">Expanding terraces by +4,000 seats boosts home matchday revenue permanently.</p>
+    <button onclick="expandStadium(${upgradeCost})" class="swos-btn swos-btn-gold w-full">
+      EXPAND +4,000 SEATS (${fmtMoney(upgradeCost)})
+    </button>
+  `;
+}
+
+function expandStadium(cost) {
+  const club = getUserClub();
+  if (club.cash < cost) {
+    showToast('Not enough funds to expand stadium!', 'error');
+    return;
+  }
+  club.cash -= cost;
+  club.capacity += 4000;
+  logFinance(`Stadium Expansion (+4,000 seats at ${club.stadium})`, -cost);
+  refreshAllUI();
+  renderFinancesTab();
+  showToast(`${club.stadium} expanded to ${club.capacity.toLocaleString()} seats!`, 'success');
+}
+
+function scoutYouthRegen() {
+  const club = getUserClub();
+  const cost = 150000;
+  if (club.cash < cost) {
+    showToast('Need £150,000 to fund youth scouting!', 'error');
+    return;
+  }
+  if (getClubPlayers(club.id).length >= 22) {
+    showToast('Squad full (22 players)! Sell someone first.', 'error');
+    return;
+  }
+  club.cash -= cost;
+  const pos = ['DEF', 'MID', 'FWD'][randInt(0, 2)];
+  const wonderkid = generateProceduralPlayer(club.nationId, club.id, pos, club.rep - 2, randInt(16, 17));
+  wonderkid.isLegend = true;
+  G.players.push(wonderkid);
+  logFinance(`Youth Academy Prospect: ${wonderkid.name}`, -cost);
+  refreshAllUI();
+  renderFinancesTab();
+  showToast(`Academy Gem! ${wonderkid.name} (Age ${wonderkid.age}, OVR ${wonderkid.ovr}) promoted!`, 'success');
+}
+
+function renderHistoryTab() {
+  const box = document.getElementById('history-list');
+  if (!G.history.length) {
+    box.innerHTML = `<div class="swos-subpanel p-4 text-xl text-[#8ec5ff]">Complete the 1980-81 season to record your first entry in the Dynasty Archives!</div>`;
+    return;
+  }
+  box.innerHTML = G.history.map(h => `
+    <div class="swos-subpanel p-3">
+      <div class="flex flex-wrap justify-between items-center">
+        <span class="pixel-font text-xs text-[#ffcc00]">${h.season} SEASON</span>
+        <span class="text-lg text-[#22cc44] font-bold">European Cup: ${h.euroChamp}</span>
+      </div>
+      <div class="text-xl mt-1">
+        Your Club: <strong>${h.userClub}</strong> — Finished <strong>#${h.userPos}</strong> in ${h.userDiv}
+      </div>
+      <div class="text-base text-[#8ec5ff]">${h.highlights}</div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================================
+   11. BOOTSTRAP ON WINDOW LOAD
+   ============================================================================ */
+window.onload = function () {
+  initSetupScreen();
+  window.addEventListener('resize', () => {
+    if (!document.getElementById('view-match').classList.contains('hidden')) {
+      resizePitchCanvas();
+      drawPitchFrame();
+    }
+  });
+};
+</script>
+</body>
+</html>
